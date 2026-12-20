@@ -1,0 +1,13 @@
+{
+  "name": "알테크 알뜰폰 1분 계산기",
+  "short_name": "알테크 계산기",
+  "description": "내 조건에 맞는 알뜰폰 최저가 TOP 3와 1년 절약액을 1분 만에 계산",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9E8",
+  "theme_color": "#FFD65A",
+  "icons": [
+    {"src": "/static/favicon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/altech-logo.jpg", "sizes": "300x300", "type": "image/jpeg"}
+  ]
+}

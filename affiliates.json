@@ -1,0 +1,54 @@
+{
+  "blog_url": "https://blog.naver.com/kkg1018",
+  "disclosure": "이 페이지는 알테크 스토리의 제휴(쿠팡 파트너스·통신사 추천 링크) 활동으로 수수료를 받을 수 있습니다. 요금제 정보는 모요(Moyo) 공개 API에서 실시간으로 제공되며, 표시된 절약 금액은 입력하신 현재 요금 기준 추정치입니다. 가입 전 사업자 신청 화면에서 최종 요금·혜택·조건을 꼭 확인하세요.",
+  "coupang": {
+    "enabled": true,
+    "partners_id": "",
+    "usim_urls": {
+      "ALL": "",
+      "SKT": "",
+      "KT": "",
+      "LGU": ""
+    },
+    "unlocked_phone_url": "",
+    "search_fallback": true
+  },
+  "carriers": [
+    {
+      "operator_id": 14,
+      "operator_name": "U+유모바일",
+      "mno": "LGU",
+      "url": "",
+      "label": "U+유모바일 친구추천으로 신청하기",
+      "note": "친구추천 링크를 넣으면 이 사업자 요금제는 모요 공식 신청 대신 이 링크를 우선 사용합니다.",
+      "enabled": false
+    },
+    {
+      "operator_id": 3,
+      "operator_name": "KT엠모바일",
+      "mno": "KT",
+      "url": "",
+      "label": "KT엠모바일 제휴 링크로 신청하기",
+      "note": "",
+      "enabled": false
+    },
+    {
+      "operator_id": 38,
+      "operator_name": "티플러스",
+      "mno": "KT",
+      "url": "",
+      "label": "티플러스 제휴 링크로 신청하기",
+      "note": "",
+      "enabled": false
+    },
+    {
+      "operator_id": 13,
+      "operator_name": "쉐이크모바일",
+      "mno": "KT",
+      "url": "",
+      "label": "쉐이크모바일 제휴 링크로 신청하기",
+      "note": "",
+      "enabled": false
+    }
+  ]
+}

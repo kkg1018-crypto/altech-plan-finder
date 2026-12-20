@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.log
+.moyo_tools.json
+test_search.json
+carriers.json
+
+check-*.png

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알테크 알뜰폰 1분 계산기 — 실시간 최저가 비교</title>
+<meta name="description" content="지금 내는 월 통신비와 데이터 사용량만 고르면 알뜰폰 실시간 최저가 TOP 3와 12개월 실제 총액, 1년 절약액을 1분 만에 계산해 드립니다. (알테크 스토리)">
+<meta name="theme-color" content="#FFD65A">
+<meta property="og:title" content="알테크 알뜰폰 1분 계산기">
+<meta property="og:description" content="1분이면 내 조건에 맞는 알뜰폰 최저가 TOP 3와 1년 절약액을 계산해 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/static/altech-banner.jpg">
+<link rel="icon" type="image/png" href="/static/favicon-192.png">
+<link rel="apple-touch-icon" href="/static/favicon-192.png">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --yellow: #FFD65A;
+    --yellow-soft: #FFF1B8;
+    --cream: #FFFBE9;
+    --cream-deep: #FFF5D6;
+    --ink: #2D2923;
+    --ink-soft: #6E6657;
+    --ink-faint: #9A917E;
+    --navy: #2B3F63;
+    --navy-deep: #1F2F4D;
+    --orange: #F5851F;
+    --orange-deep: #DE6710;
+    --green: #12855A;
+    --green-bg: #E2F7EC;
+    --red: #C34A2C;
+    --red-bg: #FDECE6;
+    --line: #F0E3BC;
+    --card: #FFFFFF;
+    --shadow: 0 10px 30px rgba(120, 92, 20, 0.10);
+    --shadow-soft: 0 4px 14px rgba(120, 92, 20, 0.08);
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    word-break: keep-all;
+    background:
+      radial-gradient(1200px 500px at 50% -180px, #FFE99C 0%, rgba(255,233,156,0) 70%),
+      linear-gradient(180deg, #FFE17A 0%, #FFF0BC 340px, #FFF9E8 720px, #FFFBF3 100%);
+    background-attachment: fixed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* 헤더 */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 2px 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: var(--shadow-soft); background: #fff; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-text b { font-size: 17px; letter-spacing: -0.02em; }
+  .brand-text span { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .top-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 700; color: var(--navy);
+    background: rgba(255,255,255,0.72); border: 1px solid rgba(43,63,99,0.16);
+    padding: 8px 12px; border-radius: 999px; text-decoration: none;
+    backdrop-filter: blur(4px);
+  }
+
+  /* 히어로 */
+  .hero { display: flex; align-items: center; gap: 10px; padding: 8px 2px 14px; }
+  .hero-copy { flex: 1; min-width: 0; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; color: var(--navy);
+    background: #fff; border-radius: 999px; padding: 5px 10px;
+    box-shadow: var(--shadow-soft); margin-bottom: 10px;
+  }
+  .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #19A463; box-shadow: 0 0 0 3px rgba(25,164,99,0.18); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .hero h1 { margin: 0; font-size: 30px; line-height: 1.18; letter-spacing: -0.035em; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--orange-deep); }
+  .hero p { margin: 10px 0 0; font-size: 14.5px; color: #5B5345; font-weight: 500; }
+  .hero-char { width: 128px; height: 128px; flex: none; margin-right: -6px; }
+  .hero-char img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(140, 100, 10, 0.18)); }
+
+  /* 카드 공통 */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(240, 227, 188, 0.9);
+  }
+
+  /* 입력 폼 */
+  .form-card { padding: 20px 18px 18px; }
+  .field { padding: 14px 0 16px; border-bottom: 1px dashed var(--line); }
+  .field:first-child { padding-top: 2px; }
+  .field:last-of-type { border-bottom: 0; padding-bottom: 8px; }
+  .field-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 8px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 800;
+  }
+  .field-head label, .field-head .field-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .field-head .optional { font-size: 12px; color: var(--ink-faint); font-weight: 600; margin-left: auto; }
+
+  .fee-input-wrap { position: relative; }
+  .fee-input {
+    width: 100%; border: 2px solid #F0DFA8; background: var(--cream);
+    border-radius: 16px; padding: 14px 50px 14px 16px;
+    font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
+    outline: none; transition: border-color .15s, background .15s; font-variant-numeric: tabular-nums;
+  }
+  .fee-input:focus { border-color: var(--orange); background: #fff; }
+  .fee-unit {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 17px; font-weight: 700; color: var(--ink-soft); pointer-events: none;
+  }
+  .quick-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .quick-btn {
+    border: 1px solid #EADAA8; background: #fff; color: #5B5345;
+    border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all .12s;
+  }
+  .quick-btn:active { transform: scale(.97); }
+  .quick-btn.selected { background: var(--yellow-soft); border-color: var(--yellow); color: var(--ink); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    border: 2px solid #F0E3BC; background: #fff; border-radius: 16px;
+    padding: 12px 12px 11px; text-align: left; cursor: pointer;
+    transition: border-color .12s, background .12s, transform .08s;
+  }
+  .opt:active { transform: scale(.985); }
+  .opt .opt-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .opt .opt-desc { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; line-height: 1.35; }
+  .opt .opt-emoji { font-size: 17px; line-height: 1; margin-bottom: 3px; }
+  .opt[aria-pressed="true"] {
+    border-color: var(--navy); background: var(--navy); color: #fff;
+    box-shadow: 0 8px 18px rgba(43, 63, 99, 0.24);
+  }
+  .opt[aria-pressed="true"] .opt-desc { color: rgba(255,255,255,0.78); }
+  .opt[aria-pressed="true"]::after {
+    content: "✓"; position: absolute; top: 9px; right: 10px;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--yellow); color: var(--ink);
+    font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+
+  .chips-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .chip {
+    border: 2px solid #F0E3BC; background: #fff; border-radius: 14px; padding: 11px 4px;
+    font-size: 14px; font-weight: 800; color: #5B5345; cursor: pointer; text-align: center;
+    transition: all .12s;
+  }
+  .chip[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; box-shadow: 0 6px 14px rgba(43,63,99,0.22); }
+
+  /* 제출 버튼 */
+  .submit-btn {
+    width: 100%; margin-top: 14px; border: 0; cursor: pointer;
+    border-radius: 18px; padding: 17px 18px;
+    background: linear-gradient(135deg, #FF9E2E 0%, #F2741A 100%);
+    color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
+    box-shadow: 0 12px 24px rgba(242, 116, 26, 0.36), inset 0 1px 0 rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .08s, filter .12s;
+  }
+  .submit-btn:active { transform: translateY(1px) scale(.995); }
+  .submit-btn:disabled { filter: saturate(.75) brightness(.96); cursor: progress; }
+  .submit-btn .arrow { font-size: 19px; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .form-note { margin: 10px 2px 0; font-size: 12px; color: var(--ink-faint); text-align: center; font-weight: 500; }
+
+  /* 결과 */
+  .results { margin-top: 18px; scroll-margin-top: 12px; }
+  .results-head { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 4px 10px; }
+  .results-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+  .results-head .checked { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; text-align: right; }
+
+  .savings-hero {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius); padding: 20px 20px 18px; color: #fff;
+    background: linear-gradient(140deg, #33496F 0%, #22324F 60%, #1B2942 100%);
+    box-shadow: 0 14px 30px rgba(27, 41, 66, 0.28);
+  }
+  .savings-hero::after {
+    content: ""; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,214,90,0.34) 0%, rgba(255,214,90,0) 70%);
+  }
+  .savings-hero .label { font-size: 13px; font-weight: 700; color: #FFE38A; letter-spacing: 0.01em; }
+  .savings-hero .amount { margin-top: 2px; font-size: 37px; font-weight: 800; letter-spacing: -0.035em; color: #FFD65A; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .savings-hero .amount small { font-size: 19px; font-weight: 800; margin-left: 2px; }
+  .savings-hero .sub { margin-top: 8px; font-size: 13.5px; color: rgba(255,255,255,0.9); font-weight: 600; }
+  .savings-hero .sub b { color: #fff; }
+  .savings-hero .meta { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 11.5px; color: rgba(255,255,255,0.66); font-weight: 500; }
+  .savings-hero.neutral .amount { color: #fff; }
+
+  .plan-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .plan-card { position: relative; padding: 16px 16px 14px; }
+  .plan-card.rank-1 { border: 2px solid #F5B63A; box-shadow: 0 14px 30px rgba(214, 152, 34, 0.18); }
+  .plan-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; color: #6A4A00; background: linear-gradient(135deg,#FFE28A,#FFC93C);
+  }
+  .rank-2 .rank-badge { background: #EEF1F6; color: #4A5568; }
+  .rank-3 .rank-badge { background: #F7E8D8; color: #7A4B1E; }
+  .operator { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .net-badge { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--navy); background: #EEF3FB; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+  .plan-name { margin: 9px 0 4px; font-size: 18.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  .plan-data { margin: 0; font-size: 13.5px; color: #574F41; font-weight: 600; }
+  .plan-data .sep { color: var(--ink-faint); margin: 0 4px; }
+
+  .phase-box { margin-top: 11px; background: var(--cream); border: 1px solid #F2E6C2; border-radius: 14px; padding: 10px 12px; }
+  .phase-box .ph-label { font-size: 11px; font-weight: 800; color: var(--ink-faint); letter-spacing: 0.03em; }
+  .phase-box .ph-main { margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .phase-box .ph-note { margin-top: 3px; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+  .metric { background: #fff; border: 1px solid #F0E3BC; border-radius: 13px; padding: 9px 11px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .metric span { font-size: 11px; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  .metric strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metric.main { background: #FFF7DE; border-color: #F3DC95; }
+  .metric.main strong { font-size: 20px; }
+  .metric.savings { background: var(--green-bg); border-color: #BFEAD5; }
+  .metric.savings strong { color: var(--green); }
+  .metric.savings.negative { background: var(--red-bg); border-color: #F6CFC2; }
+  .metric.savings.negative strong { color: var(--red); font-size: 15px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { font-size: 11.5px; font-weight: 700; color: #5E563F; background: #F6F1E2; border-radius: 8px; padding: 4px 8px; }
+  .tag.gift { background: #FFF1D2; color: #8A5A00; }
+
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; }
+  .btn-primary, .btn-secondary {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; border-radius: 14px; padding: 14px 12px; font-size: 15px; font-weight: 800;
+    text-decoration: none; letter-spacing: -0.01em; transition: transform .08s;
+  }
+  .btn-primary:active, .btn-secondary:active { transform: scale(.99); }
+  .btn-primary { background: var(--navy); color: #fff; box-shadow: 0 8px 18px rgba(43,63,99,.22); }
+  .btn-primary.is-affiliate { background: linear-gradient(135deg, #F5851F, #DE6710); box-shadow: 0 8px 18px rgba(222,103,16,.28); }
+  .btn-secondary { background: #fff; color: var(--ink); border: 1.5px solid #E7DAB5; }
+  .badge {
+    font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+    background: #FFF1B8; color: #7A5200; letter-spacing: 0;
+  }
+  .badge.ad { background: rgba(255,255,255,.92); color: #B45309; }
+  .btn-secondary .badge { background: #EEF3FB; color: var(--navy); }
+  .ext { font-size: 12px; opacity: .65; }
+  .card-foot { margin-top: 9px; display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-faint); font-weight: 600; }
+  .card-foot a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 로딩 스켈레톤 */
+  .skeleton-card { padding: 18px 16px; }
+  .sk-line { height: 13px; border-radius: 7px; background: linear-gradient(90deg, #F1EAD8 25%, #FAF5E8 37%, #F1EAD8 63%); background-size: 400% 100%; animation: shimmer 1.3s infinite; margin-top: 10px; }
+  .sk-line.w40 { width: 40%; } .sk-line.w60 { width: 60%; } .sk-line.w80 { width: 80%; } .sk-line.big { height: 24px; width: 70%; }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  .loading-note { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 2px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+  .loading-note .spinner { border-color: rgba(110,102,87,.25); border-top-color: var(--ink-soft); }
+
+  /* 에러 */
+  .error-box { margin-top: 14px; padding: 18px 16px; background: var(--red-bg); border: 1px solid #F4C8B9; border-radius: var(--radius); text-align: center; }
+  .error-box b { display: block; font-size: 15px; color: var(--red); }
+  .error-box p { margin: 6px 0 12px; font-size: 13px; color: #7B4332; font-weight: 600; }
+  .error-box button { border: 0; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 800; background: var(--navy); color: #fff; cursor: pointer; }
+
+  .empty-box { margin-top: 14px; padding: 22px 16px; text-align: center; }
+  .empty-box b { display: block; font-size: 16px; }
+  .empty-box p { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+
+  .again-row { display: flex; gap: 8px; margin-top: 14px; }
+  .again-btn {
+    flex: 1; border: 1.5px solid #E7DAB5; background: #fff; border-radius: 14px; padding: 13px 10px;
+    font-size: 14px; font-weight: 800; color: var(--ink); text-align: center; text-decoration: none; cursor: pointer;
+  }
+  .again-btn.strong { background: var(--yellow); border-color: var(--yellow); }
+
+  /* 블로그 배너 */
+  .blog-banner { display: block; margin-top: 22px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(240,227,188,.9); background: #fff; }
+  .blog-banner img { display: block; width: 100%; height: auto; }
+  .blog-banner .bb-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; font-size: 13px; font-weight: 800; color: var(--navy); background: #fff; }
+  .blog-banner .bb-caption span { font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+
+  /* 하단 고지 */
+  .disclosure { margin-top: 18px; padding: 14px 16px; background: rgba(255,255,255,0.62); border: 1px solid rgba(240,227,188,.9); border-radius: 16px; font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; font-weight: 500; }
+  .disclosure b { color: var(--ink); font-weight: 800; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; margin-top: 14px; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .foot-links a { text-decoration: underline; text-underline-offset: 2px; }
+  .copyright { margin-top: 12px; text-align: center; font-size: 11px; color: var(--ink-faint); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 380px) {
+    .hero h1 { font-size: 26px; }
+    .hero-char { width: 104px; height: 104px; }
+    .metric { padding: 8px 9px; }
+    .metric strong { font-size: 15px; }
+    .metric.main strong { font-size: 18px; }
+    .savings-hero .amount { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/static/altech-logo.jpg" alt="알테크 스토리 로고">
+      <span class="brand-text">
+        <b>알테크 알뜰폰 계산기</b>
+        <span>통신사 경력 13년 · 알뜰폰 현직자</span>
+      </span>
+    </a>
+    <a class="top-link" href="https://blog.naver.com/kkg1018" target="_blank" rel="noopener">알테크 스토리 ↗</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="hero-badge"><span class="dot"></span>모요 공개 API 실시간 조회</span>
+      <h1>알뜰폰,<br><em>1분</em>이면 계산 끝.</h1>
+      <p>지금 내는 통신비와 데이터만 고르면<br>내 조건 최저가 TOP 3와 1년 절약액을 찾아드려요.</p>
+    </div>
+    <div class="hero-char">
+      <img src="/static/altech-egg.png" alt="알테크 달걀 캐릭터">
+    </div>
+  </section>
+
+  <main>
+    <form class="card form-card" id="calc-form" novalidate>
+      <!-- 1. 현재 요금 -->
+      <div class="field">
+        <div class="field-head">
+          <span class="step-num">1</span>
+          <label for="fee-input">지금 내는 월 통신비</label>
+        </div>
+        <div class="fee-input-wrap">
+          <input class="fee-input" id="fee-input" name="current_fee" type="text" inputmode="numeric" autocomplete="off"
+                 value="60,000" placeholder="예: 60,000" aria-label="현재 월 통신비 (원)">
+          <span class="fee-unit">원</span>
+        </div>
+        <div class="quick-row" id="quick-fees">
+          <button type="button" class="quick-btn" data-fee="30000">3만 원</button>
+          <button type="button" class="quick-btn" data-fee="50000">5만 원</button>
+          <button type="button" class="quick-btn" data-fee="70000">7만 원</button>
+          <button type="button" class="quick-btn" data-fee="90000">9만 원</button>
+        </div>
+      </div>
+
+      <!-- 2. 데이터 -->
+      <div class="field">
+        <div class="field-head">
+          <span class="step-num">2</span>
+          <span class="field-title" id="data-label">한 달 데이터 사용량</span>
+        </div>
+        <div class="grid-2" role="group" aria-labelledby="data-label" id="data-options">
+          <button type="button" class="opt" data-value="under5" aria-pressed="false">
+            <span class="opt-emoji">🪶</span>
+            <span class="opt-title">5GB 이하</span>
+            <span class="opt-desc">가볍게 쓰는 분</span>
+          </button>
+          <button type="button" class="opt" data-value="10to15" aria-pressed="true">
+            <span class="opt-emoji">📱</span>
+            <span class="opt-title">10~15GB</span>
+            <span class="opt-desc">보통 사용량</span>
+          </button>
+          <button type="button" class="opt" data-value="30to70" aria-pressed="false">
+            <span class="opt-emoji">🎬</span>
+            <span class="opt-title">30~70GB</span>
+            <span class="opt-desc">영상도 넉넉히</span>
+          </button>
+          <button type="button" class="opt" data-value="100plus" aria-pressed="false">
+            <span class="opt-emoji">🚀</span>
+            <span class="opt-title">100GB+ 무제한</span>
+            <span class="opt-desc">헤비 유저</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 통신망 -->
+      <div class="field">
+        <div class="field-head">
+          <span class="step-num">3</span>
+          <span class="field-title" id="mno-label">선호 통신망</span>
+          <span class="optional">집·회사 잘 터지는 망</span>
+        </div>
+        <div class="chips-4" role="group" aria-labelledby="mno-label" id="mno-options">
+          <button type="button" class="chip" data-value="ALL" aria-pressed="true">전체</button>
+          <button type="button" class="chip" data-value="SKT" aria-pressed="false">SKT</button>
+          <button type="button" class="chip" data-value="KT" aria-pressed="false">KT</button>
+          <button type="button" class="chip" data-value="LGU" aria-pressed="false">LG U+</button>
+        </div>
+      </div>
+
+      <!-- 4. 스타일 -->
+      <div class="field">
+        <div class="field-head">
+          <span class="step-num">4</span>
+          <span class="field-title" id="style-label">요금제 스타일</span>
+        </div>
+        <div class="grid-2" role="group" aria-labelledby="style-label" id="style-options">
+          <button type="button" class="opt" data-value="lifetime" aria-pressed="true">
+            <span class="opt-emoji">🐢</span>
+            <span class="opt-title">평생할인</span>
+            <span class="opt-desc">요금이 안 올라가요 · 오래 쓰기</span>
+          </button>
+          <button type="button" class="opt" data-value="period" aria-pressed="false">
+            <span class="opt-emoji">🦗</span>
+            <span class="opt-title">기간할인 메뚜기</span>
+            <span class="opt-desc">싸게 쓰고 갈아타기</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">
+        <span id="submit-label">내 요금제 1분 만에 찾기</span>
+        <span class="arrow" id="submit-arrow">→</span>
+      </button>
+      <p class="form-note">입력한 정보는 저장되지 않아요 · 요금은 모요 공개 API 실시간 기준</p>
+    </form>
+
+    <!-- 결과 -->
+    <section class="results hidden" id="results" aria-live="polite"></section>
+  </main>
+
+  <a class="blog-banner" href="https://blog.naver.com/kkg1018" target="_blank" rel="noopener">
+    <img src="/static/altech-banner.jpg" alt="알테크 스토리 — 알뜰폰·IT·주식">
+    <div class="bb-caption">알테크 스토리에서 더 보기 <span>blog.naver.com/kkg1018 ↗</span></div>
+  </a>
+
+  <footer>
+    <div class="disclosure" id="disclosure-box">
+      <b>제휴·광고 고지</b> · 이 페이지는 알테크 스토리의 제휴(쿠팡 파트너스·통신사 추천 링크) 활동으로 수수료를 받을 수 있습니다.
+      요금제 정보는 모요(Moyo) 공개 API에서 실시간으로 제공되며, 표시된 절약 금액은 입력하신 현재 요금 기준 추정치입니다.
+      가입 전 사업자 신청 화면에서 최종 요금·혜택·조건을 꼭 확인하세요.
+    </div>
+    <div class="foot-links">
+      <a href="https://blog.naver.com/kkg1018" target="_blank" rel="noopener">알테크 스토리 블로그</a>
+      <a href="https://www.moyoplan.com" target="_blank" rel="noopener">모요 요금제 전체 보기</a>
+      <a href="/healthz" target="_blank" rel="noopener">서비스 상태</a>
+    </div>
+    <p class="copyright">© 알테크 스토리 · 알뜰폰 1분 계산기</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "altech-plan-finder-input-v1";
+  var state = { current_fee: 60000, data_band: "10to15", mno: "ALL", style: "lifetime" };
+  var lastResult = null;
+
+  var feeInput = document.getElementById("fee-input");
+  var quickRow = document.getElementById("quick-fees");
+  var form = document.getElementById("calc-form");
+  var submitBtn = document.getElementById("submit-btn");
+  var submitLabel = document.getElementById("submit-label");
+  var submitArrow = document.getElementById("submit-arrow");
+  var resultsEl = document.getElementById("results");
+  var disclosureBox = document.getElementById("disclosure-box");
+
+  // ------------------------------------------------------------------ helpers
+  function won(n) {
+    var num = Math.round(Number(n) || 0);
+    return num.toLocaleString("ko-KR") + "원";
+  }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function parseFee(text) {
+    var digits = String(text || "").replace(/[^0-9]/g, "");
+    return digits ? parseInt(digits, 10) : NaN;
+  }
+  function formatFeeInput() {
+    var digits = String(feeInput.value || "").replace(/[^0-9]/g, "");
+    if (digits.length > 7) digits = digits.slice(0, 7);
+    feeInput.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
+    state.current_fee = digits ? parseInt(digits, 10) : NaN;
+    syncQuickButtons();
+  }
+  function syncQuickButtons() {
+    var btns = quickRow.querySelectorAll(".quick-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var f = parseInt(btns[i].getAttribute("data-fee"), 10);
+      btns[i].classList.toggle("selected", f === state.current_fee);
+    }
+  }
+  function setPressed(container, attr, value) {
+    var btns = container.querySelectorAll("[" + attr + "]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute(attr) === value ? "true" : "false");
+    }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        current_fee: isNaN(state.current_fee) ? 60000 : state.current_fee,
+        data_band: state.data_band, mno: state.mno, style: state.style
+      }));
+    } catch (e) {}
+  }
+  function loadState() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved || typeof saved !== "object") return;
+      if (saved.current_fee >= 1000) state.current_fee = parseInt(saved.current_fee, 10);
+      if (["under5", "10to15", "30to70", "100plus"].indexOf(saved.data_band) >= 0) state.data_band = saved.data_band;
+      if (["ALL", "SKT", "KT", "LGU"].indexOf(saved.mno) >= 0) state.mno = saved.mno;
+      if (["lifetime", "period"].indexOf(saved.style) >= 0) state.style = saved.style;
+    } catch (e) {}
+  }
+
+  // ------------------------------------------------------------------ events
+  feeInput.addEventListener("input", formatFeeInput);
+  feeInput.addEventListener("blur", function () {
+    if (isNaN(parseFee(feeInput.value))) {
+      feeInput.value = "60,000";
+      state.current_fee = 60000;
+    }
+    formatFeeInput();
+  });
+  quickRow.addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".quick-btn");
+    if (!btn) return;
+    var fee = parseInt(btn.getAttribute("data-fee"), 10);
+    feeInput.value = fee.toLocaleString("ko-KR");
+    state.current_fee = fee;
+    syncQuickButtons();
+  });
+
+  function bindOptions(containerId, key) {
+    var container = document.getElementById(containerId);
+    container.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-value]");
+      if (!btn) return;
+      state[key] = btn.getAttribute("data-value");
+      setPressed(container, "data-value", state[key]);
+      saveState();
+    });
+  }
+  bindOptions("data-options", "data_band");
+  bindOptions("mno-options", "mno");
+  bindOptions("style-options", "style");
+
+  // ------------------------------------------------------------------ render
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    if (loading) {
+      submitLabel.textContent = "실시간 최저가 불러오는 중...";
+      submitArrow.outerHTML = '<span class="spinner" id="submit-arrow"></span>';
+    } else {
+      submitLabel.textContent = "내 요금제 1분 만에 찾기";
+      var sp = document.getElementById("submit-arrow");
+      if (sp) sp.outerHTML = '<span class="arrow" id="submit-arrow">→</span>';
+    }
+  }
+
+  function renderLoading() {
+    resultsEl.classList.remove("hidden");
+    resultsEl.innerHTML =
+      '<div class="results-head"><h2>추천 요금제 TOP 3</h2></div>' +
+      '<div class="loading-note"><span class="spinner"></span>모요 실시간 요금표를 불러오고 있어요</div>' +
+      '<div class="plan-list">' +
+        '<div class="card skeleton-card"><div class="sk-line w40"></div><div class="sk-line big"></div><div class="sk-line w80"></div><div class="sk-line w60"></div></div>' +
+        '<div class="card skeleton-card"><div class="sk-line w40"></div><div class="sk-line big"></div><div class="sk-line w80"></div><div class="sk-line w60"></div></div>' +
+        '<div class="card skeleton-card"><div class="sk-line w40"></div><div class="sk-line big"></div><div class="sk-line w80"></div><div class="sk-line w60"></div></div>' +
+      '</div>';
+  }
+
+  function renderError(message) {
+    resultsEl.classList.remove("hidden");
+    resultsEl.innerHTML =
+      '<div class="results-head"><h2>추천 요금제 TOP 3</h2></div>' +
+      '<div class="error-box">' +
+        '<b>요금 정보를 불러오지 못했어요</b>' +
+        '<p>' + escapeHtml(message || "잠시 후 다시 시도해 주세요.") + '</p>' +
+        '<button type="button" id="retry-btn">다시 시도하기</button>' +
+      '</div>';
+    var retry = document.getElementById("retry-btn");
+    if (retry) retry.addEventListener("click", runRecommend);
+  }
+
+  function planCard(plan, input) {
+    var fee = plan.fee || {};
+    var savings = Number(fee.annual_savings) || 0;
+    var savingText = savings >= 0 ? "+" + won(savings) : "-" + won(Math.abs(savings));
+    var savingLabel = savings >= 0 ? "1년 절약" : "1년 손해";
+    var savingClass = savings >= 0 ? "savings" : "savings negative";
+    var afterMetricLabel = fee.discount_ends_after_month ? "할인 후 월요금" : "매월 요금";
+
+    var tags = (plan.benefit_tags || []).map(function (t) {
+      return '<span class="tag">' + escapeHtml(t) + '</span>';
+    }).join("");
+    if (plan.gift_total > 0) {
+      tags += '<span class="tag gift">사은품 ' + won(plan.gift_total) + '</span>';
+    }
+    if (plan.payback_total > 0) {
+      tags += '<span class="tag gift">페이백 ' + won(plan.payback_total) + '</span>';
+    }
+
+    var apply = plan.apply || {};
+    var applyBadge = apply.is_affiliate ? '<span class="badge ad">AD</span>' : "";
+    var applyAttrs = 'target="_blank" rel="noopener' + (apply.is_affiliate ? " sponsored" : "") + '"';
+    var applyBtn = '<a class="btn-primary' + (apply.is_affiliate ? " is-affiliate" : "") + '" href="' +
+      escapeHtml(apply.url) + '" ' + applyAttrs + '>' +
+      escapeHtml(apply.label || "공식 신청하기") + applyBadge + '<span class="ext">↗</span></a>';
+
+    var usimBtn = "";
+    if (plan.usim && plan.usim.url) {
+      var u = plan.usim;
+      usimBtn = '<a class="btn-secondary" href="' + escapeHtml(u.url) + '" target="_blank" rel="noopener' +
+        (u.is_affiliate ? " sponsored" : "") + '">' +
+        escapeHtml(u.label || "호환 유심 사러가기") +
+        '<span class="badge">' + escapeHtml(u.badge || "쿠팡") + '</span><span class="ext">↗</span></a>';
+    }
+
+    var rankClass = "rank-" + plan.rank;
+    var rankLabel = plan.rank === 1 ? "🥇 1위 최저가" : (plan.rank === 2 ? "🥈 2위" : "🥉 3위");
+    var dataBits = [plan.data.label];
+    if (plan.voice_label) dataBits.push(plan.voice_label);
+    if (plan.messages_label) dataBits.push(plan.messages_label);
+
+    var moyoDetail = plan.moyo_url
+      ? '<a href="' + escapeHtml(plan.moyo_url) + '" target="_blank" rel="noopener">모요에서 자세히 보기 ↗</a>'
+      : '<span></span>';
+
+    return (
+      '<article class="card plan-card ' + rankClass + '">' +
+        '<div class="plan-top">' +
+          '<span class="rank-badge">' + rankLabel + '</span>' +
+          '<span class="operator">' + escapeHtml(plan.operator.name) + '</span>' +
+          '<span class="net-badge">' + escapeHtml(plan.mno_label) + ' · ' + escapeHtml(plan.network) + '</span>' +
+        '</div>' +
+        '<h3 class="plan-name">' + escapeHtml(plan.name) + '</h3>' +
+        '<p class="plan-data">' + escapeHtml(dataBits.join(" · ")) + '</p>' +
+        '<div class="phase-box">' +
+          '<div class="ph-label">요금 흐름</div>' +
+          '<div class="ph-main">' + escapeHtml(fee.phases_text || "") + '</div>' +
+          '<div class="ph-note">' + escapeHtml(fee.after_note || "") + '</div>' +
+        '</div>' +
+        '<div class="metrics">' +
+          '<div class="metric main"><span>12개월 총액</span><strong>' + won(fee.total_12_months) + '</strong></div>' +
+          '<div class="metric"><span>월평균</span><strong>' + won(fee.monthly_avg_12) + '</strong></div>' +
+          '<div class="metric ' + savingClass + '"><span>' + savingLabel + '</span><strong>' + savingText + '</strong></div>' +
+          '<div class="metric"><span>' + afterMetricLabel + '</span><strong>' + won(fee.final_monthly) + '</strong></div>' +
+        '</div>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : "") +
+        '<div class="actions">' + applyBtn + usimBtn + '</div>' +
+        '<div class="card-foot">' + moyoDetail + '<span>모요 실시간 조회 기준</span></div>' +
+      '</article>'
+    );
+  }
+
+  function renderResult(data) {
+    var summary = data.summary || {};
+    var input = data.input || {};
+    var plans = data.plans || [];
+
+    if (document.getElementById("disclosure-box") && data.disclosure) {
+      disclosureBox.innerHTML = "<b>제휴·광고 고지</b> · " + escapeHtml(data.disclosure);
+    }
+
+    if (!plans.length) {
+      resultsEl.classList.remove("hidden");
+      resultsEl.innerHTML =
+        '<div class="results-head"><h2>추천 요금제 TOP 3</h2></div>' +
+        '<div class="card empty-box"><b>조건에 맞는 요금제가 없어요</b>' +
+        '<p>데이터 사용량이나 통신망 조건을 조금 넓혀서 다시 찾아보세요.</p></div>';
+      return;
+    }
+
+    var best = plans[0];
+    var savingsPositive = (summary.raw_annual_savings || 0) > 0;
+    var heroAmount, heroLabel, heroSub;
+    if (savingsPositive) {
+      heroLabel = "1년에 아끼는 돈";
+      heroAmount = won(summary.annual_savings) + "<small> 절약</small>";
+      heroSub = "지금 월 <b>" + won(summary.current_fee) + "</b> (연 " + won(summary.current_annual) + ") → " +
+        "추천 1위 <b>" + escapeHtml(best.operator.name) + " " + escapeHtml(best.name) + "</b> 연 " + won(summary.best_annual);
+    } else {
+      heroLabel = "지금 요금이 더 저렴해요";
+      heroAmount = "0<small>원 절약</small>";
+      heroSub = "입력하신 월 " + won(summary.current_fee) + " 요금이 조건에 맞는 알뜰폰보다 오히려 저렴해요. " +
+        "(추천 1위 연 " + won(summary.best_annual) + ")";
+    }
+    var metaBits = [input.style_label, input.data_band_label, input.mno_label];
+    if (summary.price_checked_at_kst) metaBits.push("모요 조회 " + summary.price_checked_at_kst + " 기준");
+
+    var html =
+      '<div class="results-head">' +
+        '<h2>추천 요금제 TOP 3</h2>' +
+        '<span class="checked">' + (summary.price_checked_at_kst ? escapeHtml(summary.price_checked_at_kst) + "<br>실시간 조회" : "실시간 조회") + '</span>' +
+      '</div>' +
+      '<div class="savings-hero' + (savingsPositive ? "" : " neutral") + '">' +
+        '<div class="label">' + heroLabel + '</div>' +
+        '<div class="amount">' + heroAmount + '</div>' +
+        '<div class="sub">' + heroSub + '</div>' +
+        '<div class="meta">' + escapeHtml(metaBits.join(" · ")) + '</div>' +
+      '</div>' +
+      '<div class="plan-list">' + plans.map(function (p) { return planCard(p, input); }).join("") + '</div>';
+
+    if (data.unlocked_phone && data.unlocked_phone.url) {
+      html += '<div class="again-row">' +
+        '<a class="again-btn" href="' + escapeHtml(data.unlocked_phone.url) + '" target="_blank" rel="noopener' +
+        (data.unlocked_phone.is_affiliate ? " sponsored" : "") + '">' +
+        escapeHtml(data.unlocked_phone.label) + ' <span class="badge">' + escapeHtml(data.unlocked_phone.badge) + '</span> ↗</a>' +
+        '</div>';
+    }
+    html += '<div class="again-row">' +
+      '<button type="button" class="again-btn" id="again-btn">조건 바꿔 다시 찾기</button>' +
+      '<button type="button" class="again-btn strong" id="top-btn">맨 위로 ↑</button>' +
+      '</div>';
+
+    resultsEl.classList.remove("hidden");
+    resultsEl.innerHTML = html;
+
+    var again = document.getElementById("again-btn");
+    if (again) again.addEventListener("click", function () {
+      document.getElementById("calc-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    var top = document.getElementById("top-btn");
+    if (top) top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  }
+
+  // ------------------------------------------------------------------ submit
+  function runRecommend() {
+    var fee = parseFee(feeInput.value);
+    if (isNaN(fee) || fee < 1000 || fee > 1000000) {
+      feeInput.focus();
+      feeInput.style.borderColor = "#C34A2C";
+      setTimeout(function () { feeInput.style.borderColor = ""; }, 1400);
+      alert("현재 월 통신비를 1,000원~1,000,000원 사이 숫자로 입력해 주세요.");
+      return;
+    }
+    state.current_fee = fee;
+    saveState();
+
+    setLoading(true);
+    renderLoading();
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        current_fee: fee,
+        data_band: state.data_band,
+        mno: state.mno,
+        style: state.style
+      })
+    })
+      .then(function (res) {
+        return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+      })
+      .then(function (r) {
+        setLoading(false);
+        if (!r.ok || !r.body.ok) {
+          renderError((r.body && r.body.error) || "잠시 후 다시 시도해 주세요.");
+          return;
+        }
+        lastResult = r.body;
+        renderResult(r.body);
+      })
+      .catch(function () {
+        setLoading(false);
+        renderError("네트워크 연결을 확인하고 다시 시도해 주세요.");
+      });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    runRecommend();
+  });
+
+  // ------------------------------------------------------------------ init
+  loadState();
+  feeInput.value = (isNaN(state.current_fee) ? 60000 : state.current_fee).toLocaleString("ko-KR");
+  syncQuickButtons();
+  setPressed(document.getElementById("data-options"), "data-value", state.data_band);
+  setPressed(document.getElementById("mno-options"), "data-value", state.mno);
+  setPressed(document.getElementById("style-options"), "data-value", state.style);
+})();
+</script>
+</body>
+</html>

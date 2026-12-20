@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: altech-plan-finder
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 30
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: COUPANG_PARTNERS_ID
+        sync: false
+      - key: COUPANG_USIM_URL
+        sync: false
+      - key: COUPANG_USIM_URL_SKT
+        sync: false
+      - key: COUPANG_USIM_URL_KT
+        sync: false
+      - key: COUPANG_USIM_URL_LGU
+        sync: false
+      - key: COUPANG_UNLOCKED_URL
+        sync: false
+      - key: AFFILIATE_CARRIERS_JSON
+        sync: false
+      - key: AFFILIATE_DISCLOSURE
+        sync: false
+      - key: BLOG_URL
+        sync: false
