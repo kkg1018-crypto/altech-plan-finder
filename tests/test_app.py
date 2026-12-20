@@ -89,6 +89,72 @@ class FakeMoyo:
         self.apply_calls.append(plan_id)
         return {"plan_id": plan_id, "apply_url": self.apply_url_template.format(plan_id=plan_id)}
 
+    def call_tool(self, name, arguments=None, use_cache=True):
+        if name == "search_unlocked_phones":
+            q = (arguments or {}).get("device")
+            if q:
+                return {
+                    "device": q,
+                    "matched_count": 1,
+                    "phones": [
+                        {
+                            "sku_code": "GALAXY_S26",
+                            "name": "갤럭시 S26",
+                            "retail_price": {"amount": 1155000, "currency": "KRW"},
+                            "lowest_price": {"amount": 999000, "currency": "KRW"},
+                            "discount_rate": 14,
+                            "discount_amount": {"amount": 156000, "currency": "KRW"},
+                            "storage_price": None,
+                        }
+                    ],
+                }
+            return {
+                "device": None,
+                "matched_count": 1,
+                "phones": [
+                    {
+                        "sku_code": "IPHONE17",
+                        "name": "아이폰17",
+                        "retail_price": {"amount": 1450000, "currency": "KRW"},
+                        "lowest_price": {"amount": 1349950, "currency": "KRW"},
+                        "discount_rate": 6,
+                        "discount_amount": {"amount": 100050, "currency": "KRW"},
+                        "storage_price": None,
+                    }
+                ],
+            }
+        if name == "get_unlocked_phone":
+            return {
+                "phone": {
+                    "sku_code": "GALAXY_S26",
+                    "name": "갤럭시 S26",
+                    "retail_price": {"amount": 1155000, "currency": "KRW"},
+                    "lowest_price": {"amount": 999000, "currency": "KRW"},
+                    "discount_rate": 14,
+                    "discount_amount": {"amount": 156000, "currency": "KRW"},
+                },
+                "storage_prices": [
+                    {"storage": "256GB", "retail_price": {"amount": 1155000}, "lowest_price": {"amount": 999000}}
+                ],
+                "storages": [
+                    {
+                        "storage": "256GB",
+                        "offers": [
+                            {"seller": "G마켓", "color": "블랙", "sale_price": {"amount": 1010000}, "coupon_price": {"amount": 999000},
+                             "max_benefit_price": {"amount": 999000}, "purchase_available": True, "shipping_fee": None,
+                             "delivery_expected_on": "2026-12-22", "url": "https://example.com/offer1"},
+                            {"seller": "11번가", "color": "블랙", "sale_price": {"amount": 1050000}, "coupon_price": {"amount": 1050000},
+                             "max_benefit_price": {"amount": 1050000}, "purchase_available": True, "shipping_fee": {"amount": 0},
+                             "delivery_expected_on": None, "url": "https://example.com/offer2"},
+                            {"seller": "품절몰", "color": "블랙", "sale_price": {"amount": 900000}, "coupon_price": {"amount": 900000},
+                             "max_benefit_price": {"amount": 900000}, "purchase_available": False, "shipping_fee": None,
+                             "delivery_expected_on": None, "url": "https://example.com/offer3"},
+                        ],
+                    }
+                ],
+            }
+        raise AssertionError(f"unexpected tool {name}")
+
 
 class CalcHelpersTest(unittest.TestCase):
     def test_compute_total_12_months_uses_phases(self):
@@ -101,6 +167,11 @@ class CalcHelpersTest(unittest.TestCase):
             {"start_month": 5, "end_month": None, "monthly_fee": 5500},
         ]
         self.assertEqual(app_module.compute_total_12_months(phases), 4 * 80 + 8 * 5500)
+        self.assertEqual(app_module.compute_total_24_months(phases), 4 * 80 + 20 * 5500)
+
+    def test_compute_total_24_months_uses_phases(self):
+        phases = app_module._phase_list(SAMPLE_PLAN["fee"])
+        self.assertEqual(app_module.compute_total_24_months(phases), 12 * 10 + 12 * 4800)
 
     def test_format_phases(self):
         phases = app_module._phase_list(SAMPLE_PLAN["fee"])
@@ -121,7 +192,19 @@ class CalcHelpersTest(unittest.TestCase):
             {"current_fee": "60,000", "data_band": "10to15", "mno": "skt", "style": "period"}
         )
         self.assertIsNone(err)
-        self.assertEqual(parsed, {"current_fee": 60000, "data_band": "10to15", "mno": "SKT", "style": "period"})
+        self.assertEqual(
+            parsed,
+            {"current_fee": 60000, "data_band": "10to15", "mno": "SKT", "style": "period", "sort": "12m"},
+        )
+        parsed24, err24 = app_module.parse_recommend_request(
+            {"current_fee": 60000, "data_band": "10to15", "mno": "ALL", "style": "lifetime", "sort": "24m"}
+        )
+        self.assertIsNone(err24)
+        self.assertEqual(parsed24["sort"], "24m")
+        _, err_bad = app_module.parse_recommend_request(
+            {"current_fee": 60000, "data_band": "10to15", "mno": "ALL", "style": "lifetime", "sort": "9m"}
+        )
+        self.assertTrue(err_bad)
 
     def test_parse_recommend_request_rejects_bad_fee_and_options(self):
         for payload in (
@@ -203,6 +286,9 @@ class PlanPayloadTest(unittest.TestCase):
         self.assertEqual(payload["apply"]["url"], "https://moyoplan.com/apply/12283")
         self.assertFalse(payload["apply"]["is_affiliate"])
         self.assertEqual(payload["fee"]["total_12_months"], 120)
+        self.assertEqual(payload["fee"]["total_24_months"], 57720)
+        self.assertEqual(payload["fee"]["monthly_avg_24"], 2405)
+        self.assertEqual(payload["fee"]["savings_24"], 60000 * 24 - 57720)
         self.assertEqual(payload["fee"]["annual_savings"], 60000 * 12 - 120)
         self.assertEqual(payload["fee"]["monthly_avg_12"], 10)
         self.assertEqual(payload["fee"]["after_note"], "12개월 뒤 월 4,800원 (+4,790원) · 이후 평생 요금")
@@ -274,6 +360,9 @@ class RecommendApiTest(unittest.TestCase):
         self.assertEqual(body["plans"][0]["plan_id"], 101)
         self.assertEqual(body["summary"]["best_annual"], 120)
         self.assertEqual(body["summary"]["annual_savings"], 60000 * 12 - 120)
+        self.assertEqual(body["summary"]["best_total_24"], 57720)
+        self.assertEqual(body["summary"]["savings_24"], 60000 * 24 - 57720)
+        self.assertEqual(body["plans"][0]["fee"]["total_24_months"], 57720)
         self.assertEqual(body["summary"]["price_checked_at_kst"], "2026-12-20 21:06:06")
         # 검색 인자 확인
         call = fake.search_calls[0]
@@ -299,6 +388,20 @@ class RecommendApiTest(unittest.TestCase):
         self.assertEqual(call["mno"], ["KT"])
         self.assertEqual(call["min_data_gb"], 100)
         self.assertEqual(call["discount_type"], "PERIOD")
+        self.assertEqual(call["sort"], "TOTAL_12_MONTHS")
+
+    def test_recommend_sort_24m_uses_24_month_after_payback(self):
+        fake = FakeMoyo(plans=[SAMPLE_PLAN])
+        with mock.patch.object(app_module, "moyo", fake), mock.patch.object(app_module, "load_config", return_value={
+            "blog_url": "", "disclosure": "", "carriers": [],
+            "coupang": {"enabled": True, "usim_urls": {}, "search_fallback": True},
+        }):
+            resp = self.client.post("/api/recommend", json={
+                "current_fee": 50000, "data_band": "10to15", "mno": "ALL", "style": "lifetime", "sort": "24m"
+            })
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(fake.search_calls[0]["sort"], "TOTAL_24_MONTHS_AFTER_PAYBACK")
+        self.assertEqual(resp.get_json()["input"]["sort"], "24m")
 
     def test_recommend_validation_error(self):
         resp = self.client.post("/api/recommend", json={"current_fee": "x"})
@@ -319,6 +422,57 @@ class RecommendApiTest(unittest.TestCase):
         self.assertIn("불러오지 못했어요", resp.get_json()["error"])
 
 
+class UnlockedPhonesApiTest(unittest.TestCase):
+    def setUp(self):
+        self.client = app_module.app.test_client()
+
+    def test_search_unlocked_phones(self):
+        with mock.patch.object(app_module, "moyo", FakeMoyo()):
+            resp = self.client.get("/api/unlocked-phones?q=갤럭시 S26")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_json()
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["phones"][0]["sku_code"], "GALAXY_S26")
+        self.assertEqual(body["phones"][0]["lowest_price"], 999000)
+        self.assertEqual(body["phones"][0]["retail_price"], 1155000)
+
+    def test_search_popular_without_query(self):
+        with mock.patch.object(app_module, "moyo", FakeMoyo()):
+            resp = self.client.get("/api/unlocked-phones")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.get_json()["phones"][0]["sku_code"], "IPHONE17")
+
+    def test_search_rejects_bad_query(self):
+        resp = self.client.get("/api/unlocked-phones?q=<script>")
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(resp.get_json()["ok"])
+
+    def test_detail_returns_compact_offers_and_drops_unavailable(self):
+        with mock.patch.object(app_module, "moyo", FakeMoyo()):
+            resp = self.client.get("/api/unlocked-phones/GALAXY_S26")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_json()
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["phone"]["name"], "갤럭시 S26")
+        offers = body["storages"][0]["offers"]
+        self.assertEqual([o["seller"] for o in offers], ["G마켓", "11번가"])
+        self.assertEqual(offers[0]["price"], 999000)
+
+    def test_detail_rejects_bad_sku(self):
+        resp = self.client.get("/api/unlocked-phones/bad-sku!")
+        self.assertEqual(resp.status_code, 400)
+
+    def test_search_moyo_error_returns_502(self):
+        class BrokenMoyo:
+            def call_tool(self, *args, **kwargs):
+                from moyo import MoyoError
+                raise MoyoError("boom")
+
+        with mock.patch.object(app_module, "moyo", BrokenMoyo()):
+            resp = self.client.get("/api/unlocked-phones?q=갤럭시")
+        self.assertEqual(resp.status_code, 502)
+
+
 @unittest.skipUnless(os.environ.get("RUN_LIVE_TESTS") == "1", "RUN_LIVE_TESTS=1일 때만 모요 실시간 API 호출")
 class LiveMoyoTest(unittest.TestCase):
     def test_live_recommend(self):
@@ -332,9 +486,24 @@ class LiveMoyoTest(unittest.TestCase):
         self.assertGreaterEqual(len(body["plans"]), 1)
         for plan in body["plans"]:
             self.assertGreater(plan["fee"]["total_12_months"], 0)
+            self.assertGreaterEqual(plan["fee"]["total_24_months"], plan["fee"]["total_12_months"])
             self.assertTrue(plan["apply"]["url"].startswith("https://"))
             self.assertTrue(plan["moyo_url"].startswith("https://www.moyoplan.com/plans/"))
         self.assertIn("price_checked_at_kst", body["summary"])
+
+    def test_live_unlocked_phones(self):
+        client = app_module.app.test_client()
+        resp = client.get("/api/unlocked-phones")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_json()
+        self.assertTrue(body["ok"])
+        self.assertTrue(body["phones"])
+        sku = body["phones"][0]["sku_code"]
+        detail = client.get(f"/api/unlocked-phones/{sku}")
+        self.assertEqual(detail.status_code, 200)
+        dbody = detail.get_json()
+        self.assertTrue(dbody["ok"])
+        self.assertEqual(dbody["phone"]["sku_code"], sku)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -60,6 +61,12 @@ STYLES = {
     },
 }
 MNO_LABEL_FOR_PLAN = {"SKT": "SKT", "KT": "KT", "LGU": "LG U+"}
+
+# 정렬 기준: 기본은 12개월 청구 합계, 24개월 비교 모드는 24개월 실부담(페이백 반영) 순
+SORT_OPTIONS = {
+    "12m": "TOTAL_12_MONTHS",
+    "24m": "TOTAL_24_MONTHS_AFTER_PAYBACK",
+}
 
 MIN_FEE = 1000
 MAX_FEE = 1_000_000
@@ -126,8 +133,17 @@ def _phase_list(fee: dict | None) -> list[dict]:
 
 def compute_total_12_months(phases: list[dict]) -> int:
     """1~12개월 월 요금을 구간별로 합산(할인 종료 후 오르는 요금 반영)."""
+    return _compute_total_months(phases, 12)
+
+
+def compute_total_24_months(phases: list[dict]) -> int:
+    """1~24개월 월 요금을 구간별로 합산(할인 종료 후 오르는 요금 반영)."""
+    return _compute_total_months(phases, 24)
+
+
+def _compute_total_months(phases: list[dict], months: int) -> int:
     total = 0
-    for month in range(1, 13):
+    for month in range(1, months + 1):
         for phase in phases:
             start = phase.get("start_month") or 1
             end = phase.get("end_month")
@@ -230,11 +246,16 @@ def parse_recommend_request(payload: dict) -> tuple[dict | None, str | None]:
     if style not in STYLES:
         return None, "요금제 스타일을 선택해 주세요."
 
+    sort_key = str(payload.get("sort") or "12m").strip().lower()
+    if sort_key not in SORT_OPTIONS:
+        return None, "정렬 기준이 올바르지 않습니다."
+
     return {
         "current_fee": current_fee,
         "data_band": data_band,
         "mno": mno,
         "style": style,
+        "sort": sort_key,
     }, None
 
 
@@ -263,6 +284,7 @@ def build_plan_payload(
     fee = plan.get("fee") or {}
     phases = _phase_list(fee)
     total_12 = _amount(fee.get("total_12_months")) or compute_total_12_months(phases)
+    total_24 = _amount(fee.get("total_24_months")) or compute_total_24_months(phases)
 
     current_monthly = phases[0]["monthly_fee"] if phases else _amount(fee.get("monthly_fee_after_discount"))
     final_monthly = _amount(fee.get("monthly_fee_after_discount")) or (
@@ -275,6 +297,8 @@ def build_plan_payload(
     annual_savings = current_annual - total_12
     monthly_avg = round(total_12 / 12)
     monthly_savings = current_fee - monthly_avg
+    monthly_avg_24 = round(total_24 / 24)
+    savings_24 = current_fee * 24 - total_24
 
     operator = plan.get("operator") or {}
     mno = str(plan.get("mno") or "").upper()
@@ -359,6 +383,9 @@ def build_plan_payload(
             "final_monthly": final_monthly,
             "total_12_months": total_12,
             "monthly_avg_12": monthly_avg,
+            "total_24_months": total_24,
+            "monthly_avg_24": monthly_avg_24,
+            "savings_24": savings_24,
             "discount_type": fee.get("discount_type"),
             "discount_type_label": fee.get("discount_type_label") or "",
             "discount_ends_after_month": ends_after,
@@ -431,7 +458,7 @@ def api_recommend():
     search_args = {
         "min_data_gb": band["min_data_gb"],
         "discount_type": style["discount_type"],
-        "sort": "TOTAL_12_MONTHS",
+        "sort": SORT_OPTIONS[parsed["sort"]],
         "limit": SEARCH_LIMIT,
     }
     if mno_opt["mno"]:
@@ -503,6 +530,10 @@ def api_recommend():
         "annual_savings": max(0, (best["fee"]["annual_savings"] if best else 0)),
         "raw_annual_savings": best["fee"]["annual_savings"] if best else None,
         "monthly_savings": best["fee"]["monthly_savings"] if best else None,
+        "best_total_24": best["fee"]["total_24_months"] if best else None,
+        "best_monthly_avg_24": best["fee"]["monthly_avg_24"] if best else None,
+        "savings_24": max(0, (best["fee"]["savings_24"] if best else 0)),
+        "raw_savings_24": best["fee"]["savings_24"] if best else None,
         "price_checked_at": price_checked_at,
         "price_checked_at_kst": checked_kst,
         "candidate_count": len(raw_plans),
@@ -524,6 +555,7 @@ def api_recommend():
                 "mno_label": mno_opt["label"],
                 "style": parsed["style"],
                 "style_label": style["label"],
+                "sort": parsed["sort"],
             },
             "summary": summary,
             "plans": plans,
@@ -539,6 +571,107 @@ def api_recommend():
 @app.route("/healthz")
 def healthz():
     return jsonify({"ok": True})
+
+
+# 자급제 휴대폰(모요 공개 API) --------------------------------------------------
+DEVICE_QUERY_RE = re.compile(r"^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ .,+/()&'_~%-]+$")
+SKU_CODE_RE = re.compile(r"^[A-Z0-9_]{2,60}$")
+
+
+def _price_amount(node: dict | None) -> int:
+    return _amount(node)
+
+
+def _compact_phone(item: dict) -> dict:
+    return {
+        "sku_code": item.get("sku_code") or "",
+        "name": item.get("name") or "",
+        "retail_price": _price_amount(item.get("retail_price")),
+        "lowest_price": _price_amount(item.get("lowest_price")),
+        "discount_rate": item.get("discount_rate"),
+        "discount_amount": _price_amount(item.get("discount_amount")),
+        "storage_price": item.get("storage_price"),
+    }
+
+
+@app.route("/api/unlocked-phones")
+def api_unlocked_phones():
+    """모요 자급제 휴대폰 검색(search_unlocked_phones). q가 없으면 인기 기종 목록."""
+    query = (request.args.get("q") or "").strip()[:50]
+    if query and not DEVICE_QUERY_RE.match(query):
+        return jsonify({"ok": False, "error": "기종 이름에 쓸 수 없는 문자가 들어 있어요. (예: 갤럭시 S26, 아이폰17)"}), 400
+    args = {"limit": 10, "sort": "POPULARITY"}
+    if query:
+        args["device"] = query
+    try:
+        res = moyo.call_tool("search_unlocked_phones", args)
+    except MoyoError as exc:
+        return jsonify({"ok": False, "error": "모요 자급제 검색을 불러오지 못했어요.", "detail": str(exc)[:200]}), 502
+    phones = [_compact_phone(p) for p in (res.get("phones") or [])]
+    return jsonify(
+        {
+            "ok": True,
+            "query": query,
+            "device_match": res.get("device_match"),
+            "matched_count": res.get("matched_count"),
+            "phones": phones,
+            "available_devices": res.get("available_devices") or [],
+        }
+    )
+
+
+@app.route("/api/unlocked-phones/<sku_code>")
+def api_unlocked_phone_detail(sku_code: str):
+    """모요 자급제 기종 상세·판매처(get_unlocked_phone)."""
+    code = (sku_code or "").strip().upper()
+    if not SKU_CODE_RE.match(code):
+        return jsonify({"ok": False, "error": "기종 코드가 올바르지 않습니다."}), 400
+    try:
+        res = moyo.call_tool("get_unlocked_phone", {"sku_code": code})
+    except MoyoError as exc:
+        return jsonify({"ok": False, "error": "모요 자급제 상세 정보를 불러오지 못했어요.", "detail": str(exc)[:200]}), 502
+    phone = res.get("phone") or {}
+    storages = []
+    for storage in res.get("storages") or []:
+        offers = []
+        for offer in storage.get("offers") or []:
+            if not isinstance(offer, dict) or offer.get("purchase_available") is False:
+                continue
+            price = min(
+                v for v in (
+                    _price_amount(offer.get("max_benefit_price")),
+                    _price_amount(offer.get("coupon_price")),
+                    _price_amount(offer.get("sale_price")),
+                ) if v > 0
+            ) if any(_price_amount(offer.get(k)) > 0 for k in ("max_benefit_price", "coupon_price", "sale_price")) else 0
+            offers.append(
+                {
+                    "seller": offer.get("seller") or "",
+                    "color": offer.get("color") or "",
+                    "price": price,
+                    "sale_price": _price_amount(offer.get("sale_price")),
+                    "shipping_fee": _price_amount(offer.get("shipping_fee")),
+                    "delivery_expected_on": offer.get("delivery_expected_on"),
+                    "url": offer.get("url") or "",
+                }
+            )
+        offers.sort(key=lambda o: (o["price"] or 10**12))
+        storages.append({"storage": storage.get("storage") or "", "offers": offers[:5]})
+    return jsonify(
+        {
+            "ok": True,
+            "phone": _compact_phone(phone),
+            "storage_prices": [
+                {
+                    "storage": sp.get("storage"),
+                    "retail_price": _price_amount(sp.get("retail_price")),
+                    "lowest_price": _price_amount(sp.get("lowest_price")),
+                }
+                for sp in (res.get("storage_prices") or [])
+            ],
+            "storages": storages,
+        }
+    )
 
 
 if __name__ == "__main__":

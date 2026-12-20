@@ -6,6 +6,13 @@
 지금 내는 월 통신비와 데이터 사용량, 선호 통신망, 요금제 스타일을 고르면 **모요(Moyo) 공개 MCP API**에서 실시간으로 조회한
 **추천 요금제 TOP 3**, **12개월 실제 총액(할인 종료 후 오르는 요금 반영)**, **1년 절약액**을 1분 만에 계산해 줍니다.
 
+추가로 **24개월 총비용 비교** 섹션(3개 탭)이 있어 단말기·선택약정·가족/인터넷 결합할인까지 넣고 24개월 기준으로 비교할 수 있습니다.
+
+- 탭 1 · 자급제 단말기 + 알뜰폰 vs 이통사 단말기(할부이자 5.9% 옵션·선택약정 25% 토글) — 모요 자급제 최저가 검색(`search_unlocked_phones`/`get_unlocked_phone`) 연동
+- 탭 2 · 이통사 요금제(+부가서비스) vs 알뜰폰 요금제 TOP 3 — 24개월 총액 막대·차액 비교
+- 탭 3 · 가족·인터넷 결합할인 포함 비교 — 결합 할인을 깨도 알뜰폰이 이득인지 24개월 총액·손익분기점 판정
+- 모든 직접 입력 값은 프론트엔드에서 즉시 실시간 재계산됩니다.
+
 - Flask + gunicorn, Render 무료 Web Service 배포 기준
 - 모바일 퍼스트 UI (인스타 릴스·블로그 유입 → 스마트폰 기준)
 - 알테크 달걀 캐릭터·로고·배너를 `static/`에 포함 (`downloads/altech_*`에서 생성)
@@ -21,6 +28,8 @@
 | `templates/index.html` | 모바일 퍼스트 계산기 화면 (CSS·JS 인라인) |
 | `static/` | `altech-egg.png`, `altech-logo.jpg`, `favicon-192.png`, `altech-banner.jpg`, `manifest.json` |
 | `tests/test_app.py` | 오프라인 단위 테스트 + (선택) 실시간 통합 테스트 |
+| `scripts/screenshot.py` | 로컬 서버 모바일 뷰포트 스크린샷 (`preview.png`) |
+| `scripts/browser_check.py` | 헤드리스 브라우저로 24개월 비교 탭 실시간 재계산 검증 |
 | `requirements.txt` / `Procfile` / `render.yaml` | 설치·실행·Render 배포 설정 |
 
 ## 로컬 실행
@@ -54,11 +63,12 @@ RUN_LIVE_TESTS=1 python -m unittest discover -s tests -v
 | 선호 통신망 | `ALL` / `SKT` / `KT` / `LGU` | `ALL`이면 생략, 아니면 `mno: [값]` |
 | 요금제 스타일 | `lifetime` (평생할인) | `discount_type: "LIFETIME"` |
 | | `period` (기간할인 메뚜기) | `discount_type: "PERIOD"` |
-| 정렬 | 공통 | `sort: "TOTAL_12_MONTHS"`, `limit: 20` → 상위 3개 |
+| 정렬 | 공통 | `sort: "12m"` → `TOTAL_12_MONTHS`, `sort: "24m"` → `TOTAL_24_MONTHS_AFTER_PAYBACK` (24개월 비교 섹션), `limit: 20` → 상위 3개 |
 
 - **12개월 실제 총액**: 모요 `fee.total_12_months`(1~12개월 구간별 월 요금 합계). 없으면 `fee.phases`로 직접 계산.
-- **1년 절약액**: `현재 월 통신비 × 12 − 12개월 총액`.
-- **월평균**: `12개월 총액 ÷ 12`.
+- **24개월 총액**: 모요 `fee.total_24_months`. 없으면 `fee.phases`로 직접 계산(24개월 합산).
+- **1년 절약액**: `현재 월 통신비 × 12 − 12개월 총액`. 24개월 비교에서는 `savings_24`(24개월 절약액)도 함께 제공.
+- **월평균**: `12개월 총액 ÷ 12` (`monthly_avg_12`), `24개월 총액 ÷ 24` (`monthly_avg_24`).
 - **요금 흐름 표시**: `fee.phases`를 `1~12개월 월 10원 → 13개월~ 월 4,800원` 형태로 보여 주고, `discount_ends_after_month`·`fee_increase_after_discount`로 할인 종료 후 오르는 금액을 안내합니다.
 - **공식 신청 링크**: 상위 3개 요금제마다 `get_mobile_plan_apply_link`를 호출해 모요 공식 신청 URL을 받습니다. 실패하면 요금제 `url`로 폴백.
 
@@ -68,6 +78,31 @@ RUN_LIVE_TESTS=1 python -m unittest discover -s tests -v
 - 헤더: `Content-Type: application/json`, `Accept: application/json, text/event-stream`
 - 로그인·API 키 없이 무료 사용. `tools/call`로 `search_mobile_plans`, `get_mobile_plan_apply_link` 등을 호출합니다.
 - 같은 조건의 조회 결과는 서버 메모리에서 30초만 캐시합니다(실시간성을 유지하면서 공개 API 부하를 줄임).
+
+## 24개월 총비용 비교 (3탭) 계산식
+
+모든 계산은 브라우저에서 즉시 이뤄지며, 알뜰폰 요금제는 24개월 비교 섹션의 조건(데이터·통신망·스타일)으로 `/api/recommend`를 `sort: "24m"`(24개월 실부담 순)으로 호출한 **24개월 최저가 TOP 3**입니다.
+
+### 탭 1 · 자급제 + 알뜰폰 vs 이통사 단말기
+
+- 자급제 + 알뜰폰 24개월 = `자급제 단말기 가격 + 알뜰폰 요금제 total_24_months`
+- 이통사 24개월 = `(이통사 단말기 실구매가 + 할부이자) + (이통사 월 요금 × 24)`
+  - 할부이자(옵션): `실구매가 × 5.9% × 24/12` (단리)
+  - 선택약정 25%(옵션): `이통사 월 요금 × 0.75`
+- 자급제 단말기 가격은 직접 입력하거나, **모요 자급제 최저가로 찾기**(`search_unlocked_phones` → 기종 선택 → `get_unlocked_phone` 최저가·판매처)로 채울 수 있습니다.
+
+### 탭 2 · 이통사 요금제 vs 알뜰폰 요금제
+
+- 이통사 24개월 = `(이통사 월 요금 + 부가서비스·유료 옵션) × 24`
+- 알뜰폰 TOP 3 각각의 `total_24_months`와 막대·차액으로 나란히 비교
+
+### 탭 3 · 가족·인터넷 결합할인 포함 비교
+
+- 이통사 유지 실부담(월) = `이통사 월 요금 − 가족·인터넷 결합 할인(월)` → 24개월 총액
+- 알뜰폰 전환 24개월 = `알뜰폰 total_24_months + 인터넷 할인 변동 × 24 + 전환 일회성 비용`
+  - 인터넷 할인 변동: 유지(0) / 할인 감액(+월 감액액) / 알뜰폰 결합 추가 할인(−월 할인액)
+- 월 절약액 = `이통사 유지 실부담(월) − 알뜰폰 월 실부담`
+- 손익분기점 = `전환 일회성 비용 ÷ 월 절약액` (올림, 개월) — 월 절약액이 0 이하면 "없음"으로 표시
 
 ## 제휴 링크(수익화) 설정
 
@@ -136,8 +171,10 @@ RUN_LIVE_TESTS=1 python -m unittest discover -s tests -v
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/` | 계산기 화면 |
-| POST | `/api/recommend` | `{"current_fee": 60000, "data_band": "10to15", "mno": "ALL", "style": "lifetime"}` → TOP 3·절약액·제휴 링크 |
+| GET | `/` | 계산기 화면 (1분 계산기 + 24개월 비교 3탭) |
+| POST | `/api/recommend` | `{"current_fee": 60000, "data_band": "10to15", "mno": "ALL", "style": "lifetime", "sort": "12m"}` (`sort`는 `12m` 또는 `24m`, 생략 시 `12m`) → TOP 3·절약액·24개월 총액·제휴 링크 |
+| GET | `/api/unlocked-phones?q=갤럭시 S26` | 모요 자급제 기종 검색 (q 없으면 인기 기종) |
+| GET | `/api/unlocked-phones/<sku_code>` | 모요 자급제 기종 상세·최저가 판매처 |
 | GET | `/api/config` | 고지 문구, 제휴 설정 상태, 선택 옵션 목록 |
 | GET | `/healthz` | `{"ok": true}` |
 

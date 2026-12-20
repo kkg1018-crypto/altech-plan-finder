@@ -288,6 +288,98 @@
   }
   .again-btn.strong { background: var(--yellow); border-color: var(--yellow); }
 
+  /* 24개월 비교 */
+  .compare24 { margin-top: 22px; padding: 20px 16px 18px; scroll-margin-top: 12px; }
+  .c24-kicker { display: inline-block; font-size: 11.5px; font-weight: 800; color: #7A5200; background: #FFF1B8; padding: 4px 9px; border-radius: 999px; }
+  .c24-head h2 { margin: 8px 0 4px; font-size: 21px; letter-spacing: -0.03em; font-weight: 800; }
+  .c24-head p { margin: 0; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .c24-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; background: #F6F0DD; padding: 5px; border-radius: 16px; }
+  .c24-tab { border: 0; background: transparent; border-radius: 12px; padding: 9px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; color: #5C5443; font-weight: 800; font-size: 12.5px; line-height: 1.25; }
+  .c24-tab small { font-size: 10px; font-weight: 600; opacity: .75; }
+  .c24-tab[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 6px 14px rgba(43,63,99,.25); }
+  .c24-cond { margin-top: 12px; background: var(--cream); border: 1px solid #F2E6C2; border-radius: 16px; padding: 12px; }
+  .cond-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cond-row:last-child { margin-bottom: 0; }
+  .cond-label { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); width: 44px; flex: none; }
+  .mini-chip { border: 1.5px solid #E9DBAF; background: #fff; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #5B5345; cursor: pointer; }
+  .mini-chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .plans-status { margin-left: auto; font-size: 10.5px; font-weight: 600; color: var(--ink-faint); text-align: right; }
+  .plan-pick { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .plan-pick-btn { display: flex; align-items: center; gap: 8px; width: 100%; border: 1.5px solid #E9DBAF; background: #fff; border-radius: 12px; padding: 8px 10px; cursor: pointer; text-align: left; font-family: inherit; color: var(--ink); }
+  .plan-pick-btn .pp-rank { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #F3E7C2; color: #7A5200; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .plan-pick-btn .pp-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plan-pick-btn .pp-price { flex: none; font-size: 12px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .plan-pick-btn[aria-pressed="true"] { border-color: var(--navy); background: #EEF3FB; box-shadow: 0 4px 10px rgba(43,63,99,.12); }
+  .plan-pick-btn[aria-pressed="true"] .pp-rank { background: var(--navy); color: #fff; }
+  .tab-panel { display: none; margin-top: 14px; }
+  .tab-panel.active { display: block; }
+  .c24-fields { display: flex; flex-direction: column; gap: 10px; }
+  .c24-field { background: #fff; border: 1px solid #F0E3BC; border-radius: 14px; padding: 10px 12px; }
+  .c24-field label, .c24-field .fl { display: block; font-size: 12px; font-weight: 800; color: var(--ink-soft); margin-bottom: 5px; }
+  .c24-field .hint { font-size: 11px; color: var(--ink-faint); font-weight: 600; margin-top: 6px; line-height: 1.45; }
+  .money-wrap { position: relative; }
+  .money-input { width: 100%; border: 1.5px solid #E9DBAF; background: var(--cream); border-radius: 12px; padding: 11px 44px 11px 12px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
+  .money-input:focus { border-color: var(--orange); background: #fff; }
+  .money-input:disabled { opacity: .45; }
+  .money-wrap .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: var(--ink-soft); pointer-events: none; }
+  .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .toggle-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #5B5345; cursor: pointer; margin: 0; }
+  .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--navy); }
+  .choice-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .choice-btn { border: 1.5px solid #E9DBAF; background: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; color: #5B5345; cursor: pointer; flex: 1; min-width: 0; }
+  .choice-btn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .c24-out { margin-top: 14px; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cmp-card { border-radius: 16px; padding: 12px 12px 11px; border: 1.5px solid #E9DBAF; background: #fff; min-width: 0; }
+  .cmp-card.win { border-color: #F5B63A; background: #FFF9E6; box-shadow: 0 10px 20px rgba(214,152,34,.14); }
+  .cmp-card .cc-title { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+  .cmp-card .cc-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--yellow); color: var(--ink); }
+  .cmp-card .cc-total { margin-top: 5px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .cmp-card .cc-month { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+  .cmp-card .cc-lines { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E9DBAF; font-size: 11px; color: var(--ink-soft); font-weight: 600; line-height: 1.55; }
+  .verdict { margin-top: 12px; border-radius: 16px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--green-bg); border: 1px solid #BFEAD5; }
+  .verdict.carrier-win { background: #EEF3FB; border-color: #C9D8F0; }
+  .verdict .v-copy b { display: block; font-size: 15.5px; letter-spacing: -0.02em; color: var(--green); line-height: 1.35; }
+  .verdict.carrier-win .v-copy b { color: var(--navy); }
+  .verdict .v-copy span { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .verdict .v-amount { flex: none; font-size: 18px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+  .verdict.carrier-win .v-amount { color: var(--navy); }
+  .bars { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .bar-row .bar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+  .bar-row .bar-top .bl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-row .bar-top .bv { flex: none; font-variant-numeric: tabular-nums; font-weight: 800; }
+  .bar-row .bar-top .bv em { font-style: normal; color: var(--green); font-weight: 800; margin-left: 4px; font-size: 11.5px; }
+  .bar-row .bar-top .bv em.neg { color: var(--red); }
+  .bar-track { height: 12px; background: #F4EDD8; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFC93C, #F5851F); min-width: 3px; }
+  .bar-fill.carrier { background: linear-gradient(90deg, #7C8FB4, #2B3F63); }
+  .bar-fill.selected { background: linear-gradient(90deg, #FFB02E, #E06B12); }
+  .bar-fill.plain { background: linear-gradient(90deg, #B9C6DE, #8FA2C4); }
+  .be-card { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .be-item { background: #fff; border: 1px solid #F0E3BC; border-radius: 14px; padding: 11px 12px; min-width: 0; }
+  .be-item .bi-label { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+  .be-item .bi-value { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .be-item .bi-sub { font-size: 11px; font-weight: 600; color: var(--ink-faint); margin-top: 2px; line-height: 1.4; }
+  .be-item.hl { background: #FFF7DE; border-color: #F3DC95; }
+  .be-item.hl .bi-value { color: var(--orange-deep); }
+  .device-picker { margin-top: 6px; }
+  .mini-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #E9DBAF; background: #fff; border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; color: var(--navy); cursor: pointer; }
+  .device-drawer { margin-top: 8px; border: 1px dashed #DCCB95; border-radius: 14px; padding: 10px; background: var(--cream); }
+  .device-search-row { display: flex; gap: 6px; }
+  .device-search-row input { flex: 1; min-width: 0; border: 1.5px solid #E9DBAF; border-radius: 11px; padding: 10px 11px; font-size: 14px; font-weight: 600; outline: none; font-family: inherit; }
+  .device-search-row input:focus { border-color: var(--orange); background: #fff; }
+  .device-search-row button { flex: none; border: 0; border-radius: 11px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 800; padding: 0 14px; cursor: pointer; }
+  .device-popular { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .device-results { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .device-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 1.5px solid #E9DBAF; background: #fff; border-radius: 11px; padding: 9px 10px; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .device-item .di-name { font-size: 13px; font-weight: 800; }
+  .device-item .di-sub { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+  .device-item .di-price { flex: none; font-size: 13px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; text-align: right; }
+  .device-item[aria-pressed="true"] { border-color: var(--navy); background: #EEF3FB; }
+  .device-msg { font-size: 12px; color: var(--ink-soft); font-weight: 600; padding: 4px 2px; line-height: 1.5; }
+  .device-detail { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink-soft); line-height: 1.5; }
+  .device-detail a { color: var(--navy); font-weight: 700; }
+
   /* 블로그 배너 */
   .blog-banner { display: block; margin-top: 22px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(240,227,188,.9); background: #fff; }
   .blog-banner img { display: block; width: 100%; height: auto; }
@@ -321,7 +413,7 @@
       <img src="/static/altech-logo.jpg" alt="알테크 스토리 로고">
       <span class="brand-text">
         <b>알테크 알뜰폰 계산기</b>
-        <span>통신사 경력 13년 · 알뜰폰 현직자</span>
+        <span>통신사 경력 14년 차 · 알뜰폰 현직자</span>
       </span>
     </a>
     <a class="top-link" href="https://blog.naver.com/kkg1018" target="_blank" rel="noopener">알테크 스토리 ↗</a>
@@ -433,6 +525,131 @@
 
     <!-- 결과 -->
     <section class="results hidden" id="results" aria-live="polite"></section>
+
+    <!-- 24개월 총비용 비교 -->
+    <section class="card compare24" id="compare24" aria-labelledby="c24-title">
+      <div class="c24-head">
+        <span class="c24-kicker">24개월 총비용 비교</span>
+        <h2 id="c24-title">단말기·결합할인까지 넣고 진짜 비교</h2>
+        <p>값을 바꾸면 바로 다시 계산돼요. 알뜰폰 요금은 모요 실시간 추천 기준이에요.</p>
+      </div>
+
+      <div class="c24-tabs" role="tablist" aria-label="24개월 비교 모드">
+        <button type="button" class="c24-tab" role="tab" id="tab-device" data-tab="device" aria-selected="true" aria-controls="panel-device">① 자급제+알뜰폰<small>vs 이통사 단말기</small></button>
+        <button type="button" class="c24-tab" role="tab" id="tab-plan" data-tab="plan" aria-selected="false" aria-controls="panel-plan">② 이통사 요금제<small>vs 알뜰폰 요금제</small></button>
+        <button type="button" class="c24-tab" role="tab" id="tab-bundle" data-tab="bundle" aria-selected="false" aria-controls="panel-bundle">③ 가족·인터넷 결합<small>할인 포함 비교</small></button>
+      </div>
+
+      <div class="c24-cond">
+        <div class="cond-row">
+          <span class="cond-label">데이터</span>
+          <button type="button" class="mini-chip" data-c24-cond="data_band" data-value="under5" aria-pressed="false">5GB 이하</button>
+          <button type="button" class="mini-chip" data-c24-cond="data_band" data-value="10to15" aria-pressed="true">10~15GB</button>
+          <button type="button" class="mini-chip" data-c24-cond="data_band" data-value="30to70" aria-pressed="false">30~70GB</button>
+          <button type="button" class="mini-chip" data-c24-cond="data_band" data-value="100plus" aria-pressed="false">100GB+</button>
+        </div>
+        <div class="cond-row">
+          <span class="cond-label">통신망</span>
+          <button type="button" class="mini-chip" data-c24-cond="mno" data-value="ALL" aria-pressed="true">전체</button>
+          <button type="button" class="mini-chip" data-c24-cond="mno" data-value="SKT" aria-pressed="false">SKT</button>
+          <button type="button" class="mini-chip" data-c24-cond="mno" data-value="KT" aria-pressed="false">KT</button>
+          <button type="button" class="mini-chip" data-c24-cond="mno" data-value="LGU" aria-pressed="false">LG U+</button>
+          <span class="plans-status" id="c24-plans-status">불러오는 중...</span>
+        </div>
+        <div class="cond-row">
+          <span class="cond-label">스타일</span>
+          <button type="button" class="mini-chip" data-c24-cond="style" data-value="lifetime" aria-pressed="true">평생할인</button>
+          <button type="button" class="mini-chip" data-c24-cond="style" data-value="period" aria-pressed="false">기간할인 메뚜기</button>
+        </div>
+        <div style="margin-top:10px;font-size:11px;font-weight:800;color:var(--ink-soft)">알뜰폰 24개월 최저가 TOP 3 <span style="font-weight:600;color:var(--ink-faint)">(실부담 순 · 선택해서 비교)</span></div>
+        <div class="plan-pick" id="c24-plan-pick" role="group" aria-label="알뜰폰 요금제 선택"></div>
+      </div>
+
+      <!-- 탭 1 -->
+      <div class="tab-panel active" id="panel-device" role="tabpanel" aria-labelledby="tab-device">
+        <div class="c24-fields">
+          <div class="c24-field">
+            <label for="c24-device-price">자급제 단말기 가격</label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-device-price" data-c24="device_price" type="text" inputmode="numeric" autocomplete="off" aria-label="자급제 단말기 가격"><span class="unit">원</span></div>
+            <div class="device-picker">
+              <button type="button" class="mini-btn" id="device-search-toggle" aria-expanded="false">📱 모요 자급제 최저가로 찾기</button>
+              <div class="device-drawer hidden" id="device-drawer">
+                <div class="device-search-row">
+                  <input id="device-query" type="text" placeholder="기종 검색 (예: 갤럭시 S26, 아이폰17)" maxlength="50" aria-label="자급제 기종 검색">
+                  <button type="button" id="device-search-btn">검색</button>
+                </div>
+                <div class="device-popular" id="device-popular"></div>
+                <div class="device-results" id="device-results"></div>
+                <div class="device-detail" id="device-detail"></div>
+              </div>
+            </div>
+            <div class="hint">모요 자급제 최저가를 불러오거나, 실제 구매 가격을 직접 입력하세요.</div>
+          </div>
+          <div class="c24-field">
+            <label for="c24-carrier-device">이통사 단말기 실구매가 <span style="font-weight:600;color:var(--ink-faint)">(출고가 − 공시지원금 = 할부원금)</span></label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-device" data-c24="carrier_device_price" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 단말기 실구매가"><span class="unit">원</span></div>
+            <div class="toggle-row"><label><input type="checkbox" id="c24-installment" data-c24-bool="installment_interest"> 할부이자 5.9% 적용 (24개월 단리)</label></div>
+            <div class="hint">공시지원금을 받으면 선택약정 25% 할인과는 중복 적용되지 않아요(둘 중 하나).</div>
+          </div>
+          <div class="c24-field">
+            <label for="c24-carrier-fee">이통사 월 요금</label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 월 요금"><span class="unit">원</span></div>
+            <div class="toggle-row"><label><input type="checkbox" id="c24-sel25" data-c24-bool="sel25"> 선택약정 25% 할인 적용</label></div>
+          </div>
+        </div>
+        <div class="c24-out" id="c24-out-device"></div>
+      </div>
+
+      <!-- 탭 2 -->
+      <div class="tab-panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="c24-fields">
+          <div class="c24-field">
+            <label for="c24-t2-fee">현재 이통사 월 요금</label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-t2-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="현재 이통사 월 요금"><span class="unit">원</span></div>
+            <div class="hint">탭 1·3의 이통사 월 요금과 같은 값이에요.</div>
+          </div>
+          <div class="c24-field">
+            <label for="c24-addon">부가서비스·유료 옵션 <span style="font-weight:600;color:var(--ink-faint)">(월)</span></label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-addon" data-c24="addon_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="부가서비스 월 요금"><span class="unit">원</span></div>
+            <div class="hint">멜론·VIP팩 등 요금제와 별도로 나가는 월 비용을 넣어 주세요.</div>
+          </div>
+        </div>
+        <div class="c24-out" id="c24-out-plan"></div>
+      </div>
+
+      <!-- 탭 3 -->
+      <div class="tab-panel" id="panel-bundle" role="tabpanel" aria-labelledby="tab-bundle">
+        <div class="c24-fields">
+          <div class="c24-field">
+            <label for="c24-t3-fee">이통사 월 요금</label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-t3-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 월 요금"><span class="unit">원</span></div>
+          </div>
+          <div class="c24-field">
+            <label for="c24-bundle">가족·인터넷 결합 할인 <span style="font-weight:600;color:var(--ink-faint)">(월)</span></label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-bundle" data-c24="bundle_discount" type="text" inputmode="numeric" autocomplete="off" aria-label="가족·인터넷 결합 할인 월액"><span class="unit">원</span></div>
+            <div class="hint">이통사 요금에서 매달 빠지는 가족결합·인터넷결합 할인 금액.</div>
+          </div>
+          <div class="c24-field">
+            <span class="fl">알뜰폰으로 바꿀 때 인터넷 할인 변동</span>
+            <div class="choice-row" role="group" aria-label="인터넷 할인 변동">
+              <button type="button" class="choice-btn" data-c24-choice="internet_change" data-value="keep" aria-pressed="true">유지</button>
+              <button type="button" class="choice-btn" data-c24-choice="internet_change" data-value="reduce" aria-pressed="false">할인 감액</button>
+              <button type="button" class="choice-btn" data-c24-choice="internet_change" data-value="add" aria-pressed="false">알뜰폰 결합 추가 할인</button>
+            </div>
+            <div style="margin-top:8px">
+              <div class="money-wrap"><input class="money-input c24-money" id="c24-internet-amount" data-c24="internet_amount" type="text" inputmode="numeric" autocomplete="off" aria-label="인터넷 할인 변동 월액"><span class="unit">원/월</span></div>
+            </div>
+            <div class="hint">'할인 감액'은 이통사 인터넷 할인이 줄어드는 금액, '추가 할인'은 알뜰폰 인터넷 결합으로 새로 받는 할인 금액.</div>
+          </div>
+          <div class="c24-field">
+            <label for="c24-onetime">전환 일회성 비용 <span style="font-weight:600;color:var(--ink-faint)">(선택 · 위약금·유심비 등)</span></label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-onetime" data-c24="one_time_cost" type="text" inputmode="numeric" autocomplete="off" aria-label="전환 일회성 비용"><span class="unit">원</span></div>
+            <div class="hint">손익분기점 계산에 쓰여요. 없으면 0원으로 두세요.</div>
+          </div>
+        </div>
+        <div class="c24-out" id="c24-out-bundle"></div>
+      </div>
+    </section>
   </main>
 
   <a class="blog-banner" href="https://blog.naver.com/kkg1018" target="_blank" rel="noopener">
@@ -778,6 +995,17 @@
         }
         lastResult = r.body;
         renderResult(r.body);
+        if (r.body.plans && r.body.plans.length) {
+          var rin = r.body.input || {};
+          if (rin.data_band) c24.conditions.data_band = rin.data_band;
+          if (rin.mno) c24.conditions.mno = rin.mno;
+          if (rin.style) c24.conditions.style = rin.style;
+          if (rin.current_fee) c24.carrier_fee = rin.current_fee;
+          syncCondChips();
+          syncC24Inputs();
+          saveC24State();
+          refreshPlans();
+        }
       })
       .catch(function () {
         setLoading(false);
@@ -790,6 +1018,530 @@
     runRecommend();
   });
 
+  // ============================================================ 24개월 비교
+  var C24_KEY = "altech-plan-finder-c24-v1";
+  var c24 = {
+    conditions: { data_band: "10to15", mno: "ALL", style: "lifetime" },
+    plans: null, plansMeta: null, selectedPlanId: null, activeTab: "device",
+    carrier_fee: 60000, device_price: 1200000, carrier_device_price: 800000,
+    installment_interest: false, sel25: false, addon_fee: 0,
+    bundle_discount: 20000, internet_change: "keep", internet_amount: 0, one_time_cost: 0
+  };
+  var c24PlansSeq = 0, c24PlansTimer = null, c24DeviceDetailSeq = 0, c24PopularLoaded = false;
+  var moneyInputs = document.querySelectorAll(".c24-money");
+
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function fmtWon(n) {
+    var num0 = Math.round(num(n));
+    return num0.toLocaleString("ko-KR") + "원";
+  }
+  function fmtWonRound(n) { return fmtWon(Math.round(num(n))); }
+
+  function loadC24State() {
+    try {
+      var s = JSON.parse(localStorage.getItem(C24_KEY) || "null");
+      if (!s || typeof s !== "object") return;
+      ["carrier_fee", "device_price", "carrier_device_price", "addon_fee", "bundle_discount", "internet_amount", "one_time_cost"].forEach(function (k) {
+        if (s[k] !== null && s[k] !== "" && isFinite(Number(s[k]))) c24[k] = Math.max(0, Math.round(Number(s[k])));
+      });
+      ["installment_interest", "sel25"].forEach(function (k) { if (typeof s[k] === "boolean") c24[k] = s[k]; });
+      if (["keep", "reduce", "add"].indexOf(s.internet_change) >= 0) c24.internet_change = s.internet_change;
+      if (["device", "plan", "bundle"].indexOf(s.activeTab) >= 0) c24.activeTab = s.activeTab;
+      if (s.conditions) {
+        if (["under5", "10to15", "30to70", "100plus"].indexOf(s.conditions.data_band) >= 0) c24.conditions.data_band = s.conditions.data_band;
+        if (["ALL", "SKT", "KT", "LGU"].indexOf(s.conditions.mno) >= 0) c24.conditions.mno = s.conditions.mno;
+        if (["lifetime", "period"].indexOf(s.conditions.style) >= 0) c24.conditions.style = s.conditions.style;
+      }
+      if (s.selectedPlanId) c24.selectedPlanId = s.selectedPlanId;
+    } catch (e) {}
+  }
+  function saveC24State() {
+    try {
+      localStorage.setItem(C24_KEY, JSON.stringify({
+        conditions: c24.conditions, selectedPlanId: c24.selectedPlanId, activeTab: c24.activeTab,
+        carrier_fee: c24.carrier_fee, device_price: c24.device_price, carrier_device_price: c24.carrier_device_price,
+        installment_interest: c24.installment_interest, sel25: c24.sel25, addon_fee: c24.addon_fee,
+        bundle_discount: c24.bundle_discount, internet_change: c24.internet_change,
+        internet_amount: c24.internet_amount, one_time_cost: c24.one_time_cost
+      }));
+    } catch (e) {}
+  }
+
+  function syncC24Inputs() {
+    for (var i = 0; i < moneyInputs.length; i++) {
+      var el = moneyInputs[i];
+      if (document.activeElement === el) continue;
+      var key = el.getAttribute("data-c24");
+      var v = c24[key];
+      el.value = v ? Number(v).toLocaleString("ko-KR") : "0";
+    }
+    var inst = document.getElementById("c24-installment");
+    if (inst) inst.checked = !!c24.installment_interest;
+    var sel25 = document.getElementById("c24-sel25");
+    if (sel25) sel25.checked = !!c24.sel25;
+    var amt = document.getElementById("c24-internet-amount");
+    if (amt) amt.disabled = c24.internet_change === "keep";
+  }
+  function syncCondChips() {
+    ["data_band", "mno", "style"].forEach(function (k) {
+      var els = document.querySelectorAll('[data-c24-cond="' + k + '"]');
+      for (var i = 0; i < els.length; i++) {
+        els[i].setAttribute("aria-pressed", els[i].getAttribute("data-value") === c24.conditions[k] ? "true" : "false");
+      }
+    });
+  }
+  function syncChoiceChips() {
+    var els = document.querySelectorAll('[data-c24-choice="internet_change"]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].setAttribute("aria-pressed", els[i].getAttribute("data-value") === c24.internet_change ? "true" : "false");
+    }
+    var amt = document.getElementById("c24-internet-amount");
+    if (amt) amt.disabled = c24.internet_change === "keep";
+  }
+
+  // ---- 입력 이벤트 (실시간 재계산)
+  function bindMoneyInputs() {
+    for (var i = 0; i < moneyInputs.length; i++) {
+      (function (el) {
+        el.addEventListener("input", function () {
+          var key = el.getAttribute("data-c24");
+          var digits = String(el.value || "").replace(/[^0-9]/g, "").slice(0, 9);
+          var val = digits ? parseInt(digits, 10) : 0;
+          c24[key] = val;
+          var formatted = digits ? val.toLocaleString("ko-KR") : "";
+          if (el.value !== formatted) el.value = formatted;
+          for (var j = 0; j < moneyInputs.length; j++) {
+            var other = moneyInputs[j];
+            if (other !== el && other.getAttribute("data-c24") === key) other.value = formatted || "0";
+          }
+          saveC24State();
+          recalcC24();
+        });
+        el.addEventListener("blur", function () {
+          var key = el.getAttribute("data-c24");
+          if (el.value.trim() === "" || el.value.trim() === "0") c24[key] = 0;
+          var text = c24[key] ? Number(c24[key]).toLocaleString("ko-KR") : "0";
+          for (var j = 0; j < moneyInputs.length; j++) {
+            if (moneyInputs[j].getAttribute("data-c24") === key) moneyInputs[j].value = text;
+          }
+        });
+      })(moneyInputs[i]);
+    }
+    var bools = document.querySelectorAll("[data-c24-bool]");
+    for (var b = 0; b < bools.length; b++) {
+      (function (el) {
+        el.addEventListener("change", function () {
+          c24[el.getAttribute("data-c24-bool")] = el.checked;
+          saveC24State();
+          recalcC24();
+        });
+      })(bools[b]);
+    }
+  }
+
+  document.querySelectorAll(".c24-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      c24.activeTab = tab.getAttribute("data-tab");
+      saveC24State();
+      applyTabState();
+    });
+  });
+
+  function applyTabState() {
+    document.querySelectorAll(".c24-tab").forEach(function (t) {
+      t.setAttribute("aria-selected", t.getAttribute("data-tab") === c24.activeTab ? "true" : "false");
+    });
+    ["device", "plan", "bundle"].forEach(function (name) {
+      var panel = document.getElementById("panel-" + name);
+      if (panel) panel.classList.toggle("active", name === c24.activeTab);
+    });
+    recalcC24();
+  }
+
+  document.getElementById("compare24").addEventListener("click", function (ev) {
+    var chip = ev.target.closest("[data-c24-cond]");
+    if (chip) {
+      var key = chip.getAttribute("data-c24-cond");
+      c24.conditions[key] = chip.getAttribute("data-value");
+      syncCondChips();
+      saveC24State();
+      scheduleRefreshPlans();
+      return;
+    }
+    var choice = ev.target.closest("[data-c24-choice]");
+    if (choice) {
+      c24.internet_change = choice.getAttribute("data-value");
+      syncChoiceChips();
+      saveC24State();
+      recalcC24();
+      return;
+    }
+    var pick = ev.target.closest("[data-plan-id]");
+    if (pick) {
+      c24.selectedPlanId = parseInt(pick.getAttribute("data-plan-id"), 10);
+      saveC24State();
+      renderPlanPicker();
+      recalcC24();
+    }
+  });
+
+  // ---- 요금제 선택·실시간 조회
+  function getSelectedPlan() {
+    var plans = c24.plans || [];
+    if (!plans.length) return null;
+    for (var i = 0; i < plans.length; i++) {
+      if (plans[i].plan_id === c24.selectedPlanId) return plans[i];
+    }
+    return plans[0];
+  }
+
+  function renderPlanPicker() {
+    var box = document.getElementById("c24-plan-pick");
+    var plans = c24.plans || [];
+    if (!plans.length) {
+      box.innerHTML = '<div class="device-msg">조건에 맞는 추천 요금제를 불러오는 중이에요...</div>';
+      return;
+    }
+    var sel = getSelectedPlan();
+    var html = "";
+    for (var i = 0; i < plans.length; i++) {
+      var p = plans[i];
+      var pressed = sel && p.plan_id === sel.plan_id;
+      html += '<button type="button" class="plan-pick-btn" data-plan-id="' + p.plan_id + '" aria-pressed="' + (pressed ? "true" : "false") + '">' +
+        '<span class="pp-rank">' + (i + 1) + '</span>' +
+        '<span class="pp-name">' + escapeHtml(p.operator.name + " · " + p.name) + '</span>' +
+        '<span class="pp-price">24개월 ' + fmtWon(p.fee.total_24_months) + '</span></button>';
+    }
+    box.innerHTML = html;
+  }
+
+  function setPlansStatus(text) {
+    var el = document.getElementById("c24-plans-status");
+    if (el) el.textContent = text;
+  }
+
+  function planFeeForRequest() {
+    var fee = parseFee(feeInput.value);
+    if (isNaN(fee) || fee < 1000) fee = c24.carrier_fee >= 1000 ? c24.carrier_fee : 60000;
+    return Math.min(Math.max(Math.round(fee), 1000), 1000000);
+  }
+
+  function scheduleRefreshPlans() {
+    if (c24PlansTimer) clearTimeout(c24PlansTimer);
+    setPlansStatus("조건 변경 · 다시 조회 중...");
+    c24PlansTimer = setTimeout(refreshPlans, 280);
+  }
+
+  function applyRecommendData(body) {
+    c24.plans = body.plans || [];
+    c24.plansMeta = body;
+    var exists = false;
+    for (var i = 0; i < c24.plans.length; i++) {
+      if (c24.plans[i].plan_id === c24.selectedPlanId) exists = true;
+    }
+    if (!exists) c24.selectedPlanId = c24.plans.length ? c24.plans[0].plan_id : null;
+    renderPlanPicker();
+    recalcC24();
+  }
+
+  function refreshPlans() {
+    var seq = ++c24PlansSeq;
+    setPlansStatus("모요 실시간 조회 중...");
+    fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        current_fee: planFeeForRequest(),
+        data_band: c24.conditions.data_band,
+        mno: c24.conditions.mno,
+        style: c24.conditions.style,
+        sort: "24m"
+      })
+    })
+      .then(function (res) { return res.json().then(function (b) { return { ok: res.ok, body: b }; }); })
+      .then(function (r) {
+        if (seq !== c24PlansSeq) return;
+        if (!r.ok || !r.body.ok) { setPlansStatus("조회 실패 · 잠시 후 다시 시도"); return; }
+        applyRecommendData(r.body);
+        var checked = (r.body.summary && r.body.summary.price_checked_at_kst) ? r.body.summary.price_checked_at_kst.slice(11, 16) : "";
+        setPlansStatus("모요 실시간" + (checked ? " · " + checked + " 기준" : ""));
+      })
+      .catch(function () {
+        if (seq !== c24PlansSeq) return;
+        setPlansStatus("조회 실패 · 네트워크 확인");
+      });
+  }
+
+  // ---- 공통 막대
+  function barRow(label, total, max, cls, note) {
+    var width = max > 0 ? Math.max(2, Math.round((num(total) / max) * 100)) : 2;
+    return '<div class="bar-row"><div class="bar-top"><span class="bl">' + escapeHtml(label) + '</span>' +
+      '<span class="bv">' + fmtWonRound(total) + (note || "") + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill ' + (cls || "") + '" style="width:' + width + '%"></div></div></div>';
+  }
+
+  function recalcC24() {
+    if (!c24.plans) return;
+    if (c24.activeTab === "device") renderDeviceTab();
+    else if (c24.activeTab === "plan") renderPlanTab();
+    else renderBundleTab();
+  }
+
+  // ---- 탭 1: 자급제 + 알뜰폰 vs 이통사 단말기
+  function renderDeviceTab() {
+    var out = document.getElementById("c24-out-device");
+    var plan = getSelectedPlan();
+    if (!plan) { out.innerHTML = '<div class="device-msg">조건에 맞는 알뜰폰 요금제가 없어요. 위 조건을 넓혀 보세요.</div>'; return; }
+    var devicePrice = num(c24.device_price);
+    var plan24 = num(plan.fee.total_24_months);
+    var valueTotal = devicePrice + plan24;
+
+    var carrierDevice = num(c24.carrier_device_price);
+    var interest = c24.installment_interest ? Math.round(carrierDevice * 0.059 * 2) : 0;
+    var carrierDeviceTotal = carrierDevice + interest;
+    var carrierMonthlyBase = num(c24.carrier_fee);
+    var carrierMonthly = c24.sel25 ? Math.round(carrierMonthlyBase * 0.75) : carrierMonthlyBase;
+    var carrierFee24 = carrierMonthly * 24;
+    var carrierTotal = carrierDeviceTotal + carrierFee24;
+
+    var diff = carrierTotal - valueTotal;
+    var valueWin = diff >= 0;
+    var maxTotal = Math.max(carrierTotal, valueTotal, 1);
+
+    var html =
+      '<div class="cmp-grid">' +
+        '<div class="cmp-card' + (valueWin ? " win" : "") + '">' +
+          '<div class="cc-title">자급제 + 알뜰폰' + (valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
+          '<div class="cc-total">' + fmtWon(valueTotal) + '</div>' +
+          '<div class="cc-month">월 평균 ' + fmtWonRound(valueTotal / 24) + '</div>' +
+          '<div class="cc-lines">자급제 단말기 ' + fmtWon(devicePrice) + '<br>알뜰폰 요금 24개월 ' + fmtWon(plan24) + '</div>' +
+        '</div>' +
+        '<div class="cmp-card' + (!valueWin ? " win" : "") + '">' +
+          '<div class="cc-title">이통사 단말기 + 요금제' + (!valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
+          '<div class="cc-total">' + fmtWon(carrierTotal) + '</div>' +
+          '<div class="cc-month">월 평균 ' + fmtWonRound(carrierTotal / 24) + '</div>' +
+          '<div class="cc-lines">단말기 ' + fmtWon(carrierDeviceTotal) + (interest ? " (이자 " + fmtWon(interest) + ")" : "") +
+            '<br>요금 24개월 ' + fmtWon(carrierFee24) + (c24.sel25 ? " (선택약정 25%↓)" : "") + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="verdict' + (valueWin ? "" : " carrier-win") + '">' +
+        '<div class="v-copy"><b>' + (valueWin ? "자급제 + 알뜰폰이 24개월에 " + fmtWon(diff) + " 더 저렴해요" : "이통사 단말기 구매가 24개월에 " + fmtWon(-diff) + " 더 저렴해요") + '</b>' +
+        '<span>월 평균 ' + fmtWonRound(Math.abs(diff) / 24) + ' 차이</span></div>' +
+        '<div class="v-amount">' + fmtWon(Math.abs(diff)) + '</div>' +
+      '</div>' +
+      '<div class="bars">' +
+        barRow("자급제 + 알뜰폰", valueTotal, maxTotal, valueWin ? "plan selected" : "plan plain", "") +
+        barRow("이통사 단말기 + 요금제", carrierTotal, maxTotal, "carrier", "") +
+      '</div>' +
+      '<div class="hint" style="margin-top:10px">24개월 합계 기준 · 할부이자는 연 5.9% 단리(24개월) 적용 시 ' + fmtWon(carrierDevice * 0.118) + ' · 유심비·위약금은 제외했어요.</div>';
+    out.innerHTML = html;
+  }
+
+  // ---- 탭 2: 이통사 요금제 vs 알뜰폰 요금제
+  function renderPlanTab() {
+    var out = document.getElementById("c24-out-plan");
+    var plans = c24.plans || [];
+    if (!plans.length) { out.innerHTML = '<div class="device-msg">조건에 맞는 알뜰폰 요금제가 없어요. 위 조건을 넓혀 보세요.</div>'; return; }
+    var carrierMonthly = num(c24.carrier_fee) + num(c24.addon_fee);
+    var carrier24 = carrierMonthly * 24;
+    var selected = getSelectedPlan();
+    var selTotal = selected ? num(selected.fee.total_24_months) : 0;
+    var diff = carrier24 - selTotal;
+    var valueWin = diff >= 0;
+    var maxTotal = carrier24;
+    for (var i = 0; i < plans.length; i++) maxTotal = Math.max(maxTotal, num(plans[i].fee.total_24_months));
+
+    var bars = barRow("이통사 요금제" + (num(c24.addon_fee) > 0 ? " (+부가서비스)" : ""), carrier24, maxTotal, "carrier", "");
+    for (var j = 0; j < plans.length; j++) {
+      var p = plans[j];
+      var t = num(p.fee.total_24_months);
+      var d = carrier24 - t;
+      var isSel = selected && p.plan_id === selected.plan_id;
+      var note = d >= 0 ? '<em>−' + fmtWon(d) + '</em>' : '<em class="neg">+' + fmtWon(-d) + '</em>';
+      bars += barRow((j + 1) + "위 " + p.operator.name + " · " + p.name, t, maxTotal, isSel ? "plan selected" : "plan plain", note);
+    }
+
+    var verdictText = valueWin ? "알뜰폰으로 바꾸면 24개월에 " + fmtWon(diff) + " 아껴요" : "지금 이통사 요금제가 더 저렴해요";
+    var verdictSub = valueWin ? ("월 약 " + fmtWonRound(diff / 24) + " 절약 · 선택한 요금제 " + escapeHtml(selected.name)) : ("선택한 알뜰폰 요금제보다 24개월에 " + fmtWon(-diff) + " 저렴해요");
+
+    out.innerHTML =
+      '<div class="verdict' + (valueWin ? "" : " carrier-win") + '">' +
+        '<div class="v-copy"><b>' + verdictText + '</b><span>' + verdictSub + '</span></div>' +
+        '<div class="v-amount">' + fmtWon(Math.abs(diff)) + '</div>' +
+      '</div>' +
+      '<div class="bars">' + bars + '</div>' +
+      '<div class="hint" style="margin-top:10px">이통사 24개월 = (월 요금 ' + fmtWon(num(c24.carrier_fee)) + ' + 부가서비스 ' + fmtWon(num(c24.addon_fee)) + ') × 24 · 알뜰폰은 TOP 3 요금제의 24개월 총액 기준이에요.</div>';
+  }
+
+  // ---- 탭 3: 가족·인터넷 결합할인 포함 비교
+  function renderBundleTab() {
+    var out = document.getElementById("c24-out-bundle");
+    var plan = getSelectedPlan();
+    if (!plan) { out.innerHTML = '<div class="device-msg">조건에 맞는 알뜰폰 요금제가 없어요. 위 조건을 넓혀 보세요.</div>'; return; }
+    var fee = num(c24.carrier_fee);
+    var bundle = num(c24.bundle_discount);
+    var carrierNet = Math.max(0, fee - bundle);
+    var carrier24 = carrierNet * 24;
+    var plan24 = num(plan.fee.total_24_months);
+    var delta = 0;
+    if (c24.internet_change === "reduce") delta = num(c24.internet_amount);
+    else if (c24.internet_change === "add") delta = -num(c24.internet_amount);
+    var oneTime = num(c24.one_time_cost);
+    var value24 = plan24 + delta * 24 + oneTime;
+    var diff = carrier24 - value24;
+    var valueWin = diff >= 0;
+    var valueMonthly = plan24 / 24 + delta;
+    var monthlySaving = carrierNet - valueMonthly;
+    var breakEven = null;
+    if (monthlySaving > 0) breakEven = oneTime > 0 ? Math.ceil(oneTime / monthlySaving) : 0;
+    var beValue, beSub;
+    if (monthlySaving > 0) {
+      if (breakEven === 0) { beValue = "즉시 이득"; beSub = "일회성 비용 없이 첫 달부터 월 " + fmtWon(monthlySaving) + " 절약"; }
+      else if (breakEven <= 24) { beValue = breakEven + "개월째"; beSub = "일회성 비용 " + fmtWon(oneTime) + "을 월 절약 " + fmtWon(monthlySaving) + "으로 회수"; }
+      else { beValue = breakEven + "개월"; beSub = "24개월 안에는 다 못 건지지만 월 " + fmtWon(monthlySaving) + "씩 이득"; }
+    } else {
+      beValue = "없음";
+      beSub = "매달 " + fmtWon(Math.abs(monthlySaving)) + "씩 더 내게 돼요";
+    }
+    var maxTotal = Math.max(carrier24, value24, 1);
+    var deltaText;
+    if (c24.internet_change === "reduce") deltaText = "인터넷 할인 감액 −" + fmtWon(num(c24.internet_amount)) + "/월";
+    else if (c24.internet_change === "add") deltaText = "알뜰폰 결합 추가 할인 +" + fmtWon(num(c24.internet_amount)) + "/월";
+    else deltaText = "인터넷 할인 유지";
+    var valueMonthlySub = "요금 " + fmtWonRound(plan24 / 24) +
+      (delta === 0 ? " · 인터넷 할인 유지" : (delta > 0 ? " + 인터넷 감액 " + fmtWon(delta) : " − 추가 할인 " + fmtWon(-delta)));
+
+    out.innerHTML =
+      '<div class="verdict' + (valueWin ? "" : " carrier-win") + '">' +
+        '<div class="v-copy"><b>' + (valueWin ? "결합 할인을 깨도 알뜰폰이 24개월에 " + fmtWon(diff) + " 유리해요" : "결합 할인을 유지하면 이통사가 24개월에 " + fmtWon(-diff) + " 유리해요") + '</b>' +
+        '<span>월 평균 ' + fmtWonRound(Math.abs(diff) / 24) + ' 차이 · 24개월 기준</span></div>' +
+        '<div class="v-amount">' + fmtWon(Math.abs(diff)) + '</div>' +
+      '</div>' +
+      '<div class="be-card">' +
+        '<div class="be-item hl"><div class="bi-label">손익분기점</div><div class="bi-value">' + beValue + '</div><div class="bi-sub">' + beSub + '</div></div>' +
+        '<div class="be-item"><div class="bi-label">알뜰폰 월 실부담</div><div class="bi-value">' + fmtWonRound(valueMonthly) + '</div><div class="bi-sub">' + valueMonthlySub + '</div></div>' +
+      '</div>' +
+      '<div class="cmp-grid" style="margin-top:8px">' +
+        '<div class="cmp-card' + (valueWin ? " win" : "") + '">' +
+          '<div class="cc-title">알뜰폰 전환 (24개월)' + (valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
+          '<div class="cc-total">' + fmtWon(value24) + '</div>' +
+          '<div class="cc-month">월 평균 ' + fmtWonRound(value24 / 24) + '</div>' +
+          '<div class="cc-lines">알뜰폰 요금 ' + fmtWon(plan24) + '<br>' + escapeHtml(deltaText) + '<br>일회성 비용 ' + fmtWon(oneTime) + '</div>' +
+        '</div>' +
+        '<div class="cmp-card' + (!valueWin ? " win" : "") + '">' +
+          '<div class="cc-title">이통사 유지 (24개월)' + (!valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
+          '<div class="cc-total">' + fmtWon(carrier24) + '</div>' +
+          '<div class="cc-month">월 평균 ' + fmtWon(carrierNet) + '</div>' +
+          '<div class="cc-lines">월 요금 ' + fmtWon(fee) + '<br>− 결합 할인 ' + fmtWon(bundle) + '<br>= 월 실부담 ' + fmtWon(carrierNet) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bars">' +
+        barRow("알뜰폰 전환 24개월", value24, maxTotal, valueWin ? "plan selected" : "plan plain", "") +
+        barRow("이통사 유지 24개월", carrier24, maxTotal, "carrier", "") +
+      '</div>' +
+      '<div class="hint" style="margin-top:10px">인터넷 요금 자체는 두 경우 모두 같다고 보고, 할인 변동분만 비교했어요.</div>';
+  }
+
+  // ---- 모요 자급제 검색(탭 1)
+  document.getElementById("device-search-toggle").addEventListener("click", function () {
+    var drawer = document.getElementById("device-drawer");
+    var willOpen = drawer.classList.contains("hidden");
+    drawer.classList.toggle("hidden", !willOpen);
+    this.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    if (willOpen && !c24PopularLoaded) loadPopularDevices();
+  });
+
+  function renderDeviceResults(list, meta) {
+    var box = document.getElementById("device-results");
+    if (!list || !list.length) {
+      var available = (meta && meta.available_devices) || [];
+      box.innerHTML = '<div class="device-msg">검색 결과가 없어요.' +
+        (available.length ? '<br>지금 모요에서 볼 수 있는 기종: ' + escapeHtml(available.slice(0, 10).join(", ")) : "") + '</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (p) {
+      var sub = p.retail_price ? ("출고가 " + fmtWon(p.retail_price) + (p.discount_rate ? " · " + p.discount_rate + "%↓" : "")) : "";
+      return '<button type="button" class="device-item" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '">' +
+        '<span><span class="di-name">' + escapeHtml(p.name) + '</span>' + (sub ? '<br><span class="di-sub">' + escapeHtml(sub) + '</span>' : "") + '</span>' +
+        '<span class="di-price">' + fmtWon(p.lowest_price) + '</span></button>';
+    }).join("");
+  }
+
+  function loadPopularDevices() {
+    fetch("/api/unlocked-phones")
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        if (!body.ok) return;
+        c24PopularLoaded = true;
+        var list = body.phones || [];
+        var box = document.getElementById("device-popular");
+        box.innerHTML = list.slice(0, 6).map(function (p) {
+          return '<button type="button" class="mini-chip" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '">' + escapeHtml(p.name) + '</button>';
+        }).join("");
+        renderDeviceResults(list, body);
+      })
+      .catch(function () {});
+  }
+
+  function searchDevices() {
+    var q = document.getElementById("device-query").value.trim();
+    var box = document.getElementById("device-results");
+    box.innerHTML = '<div class="device-msg">검색 중...</div>';
+    var url = "/api/unlocked-phones" + (q ? "?q=" + encodeURIComponent(q) : "");
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        if (!body.ok) { box.innerHTML = '<div class="device-msg">' + escapeHtml(body.error || "검색에 실패했어요.") + '</div>'; return; }
+        renderDeviceResults(body.phones || [], body);
+      })
+      .catch(function () { box.innerHTML = '<div class="device-msg">검색에 실패했어요. 네트워크를 확인해 주세요.</div>'; });
+  }
+  document.getElementById("device-search-btn").addEventListener("click", searchDevices);
+  document.getElementById("device-query").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); searchDevices(); }
+  });
+
+  document.getElementById("device-drawer").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-sku]");
+    if (!btn) return;
+    var sku = btn.getAttribute("data-sku");
+    var price = parseInt(btn.getAttribute("data-price") || "0", 10);
+    if (price > 0) {
+      c24.device_price = price;
+      syncC24Inputs();
+      saveC24State();
+      recalcC24();
+    }
+    var items = document.querySelectorAll("#device-drawer [data-sku]");
+    for (var i = 0; i < items.length; i++) items[i].setAttribute("aria-pressed", items[i].getAttribute("data-sku") === sku ? "true" : "false");
+    loadDeviceDetail(sku);
+  });
+
+  function loadDeviceDetail(sku) {
+    var seq = ++c24DeviceDetailSeq;
+    var box = document.getElementById("device-detail");
+    box.innerHTML = "최저가 판매처 불러오는 중...";
+    fetch("/api/unlocked-phones/" + encodeURIComponent(sku))
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        if (seq !== c24DeviceDetailSeq) return;
+        if (!body.ok) { box.innerHTML = escapeHtml(body.error || "상세 정보를 불러오지 못했어요."); return; }
+        var phone = body.phone || {};
+        var stor = (body.storages || [])[0];
+        var offers = stor ? (stor.offers || []) : [];
+        var html = '<b>' + escapeHtml(phone.name || "") + '</b> 자급제 최저가 ' + fmtWon(phone.lowest_price) + '을 입력했어요.';
+        if (offers.length) {
+          html += '<br>최저가 판매처: ' + offers.slice(0, 2).map(function (o) {
+            var label = escapeHtml(o.seller) + " " + fmtWon(o.price);
+            return o.url ? '<a href="' + escapeHtml(o.url) + '" target="_blank" rel="noopener sponsored">' + label + ' ↗</a>' : label;
+          }).join(" · ");
+          html += ' <span style="color:var(--ink-faint)">(모요 제공 판매처 링크)</span>';
+        }
+        box.innerHTML = html;
+      })
+      .catch(function () { if (seq === c24DeviceDetailSeq) box.innerHTML = "상세 정보를 불러오지 못했어요."; });
+  }
+
   // ------------------------------------------------------------------ init
   loadState();
   feeInput.value = (isNaN(state.current_fee) ? 60000 : state.current_fee).toLocaleString("ko-KR");
@@ -797,6 +1549,15 @@
   setPressed(document.getElementById("data-options"), "data-value", state.data_band);
   setPressed(document.getElementById("mno-options"), "data-value", state.mno);
   setPressed(document.getElementById("style-options"), "data-value", state.style);
+
+  // 24개월 비교 초기화 (저장된 값 복원 → 첫 실시간 조회)
+  loadC24State();
+  bindMoneyInputs();
+  syncC24Inputs();
+  syncCondChips();
+  syncChoiceChips();
+  applyTabState();
+  refreshPlans();
 })();
 </script>
 </body>
