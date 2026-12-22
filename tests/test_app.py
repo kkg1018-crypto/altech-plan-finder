@@ -323,6 +323,17 @@ class RecommendApiTest(unittest.TestCase):
         self.assertIn("알테크 알뜰폰 계산기", html)
         self.assertIn("/api/recommend", html)
 
+    def test_index_html_has_exclusive_contract_choice_and_derived_installment(self):
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('data-c24-contract="subsidy"', html)
+        self.assertIn('data-c24-contract="sel25"', html)
+        self.assertIn('id="c24-carrier-retail"', html)
+        self.assertIn('id="c24-carrier-subsidy"', html)
+        self.assertIn('id="c24-device-calc"', html)
+        self.assertIn('data-fee-note', html)
+        self.assertNotIn('id="c24-sel25"', html)
+        self.assertNotIn('id="c24-carrier-device"', html)
+
     def test_healthz(self):
         self.assertEqual(self.client.get("/healthz").get_json(), {"ok": True})
 
@@ -471,6 +482,56 @@ class UnlockedPhonesApiTest(unittest.TestCase):
         with mock.patch.object(app_module, "moyo", BrokenMoyo()):
             resp = self.client.get("/api/unlocked-phones?q=갤럭시")
         self.assertEqual(resp.status_code, 502)
+
+    def test_detail_returns_lowest_offer_from_cheapest_vendor(self):
+        class DetailMoyo(FakeMoyo):
+            def call_tool(self, name, arguments=None, use_cache=True):
+                if name == "get_unlocked_phone":
+                    return {
+                        "phone": {
+                            "sku_code": "GALAXY_S26_PLUS", "name": "갤럭시 S26 플러스",
+                            "retail_price": {"amount": 1452000}, "lowest_price": {"amount": 1409300},
+                        },
+                        "storages": [{"storage": "256GB", "offers": [
+                            {"seller": "쿠팡", "color": "스카이 블루", "sale_price": {"amount": 1409300},
+                             "coupon_price": {"amount": 1409300}, "max_benefit_price": {"amount": 1338940},
+                             "card_discount_rate": 5, "purchase_available": True, "shipping_fee": {"amount": 0},
+                             "url": "https://example.com/coupang"},
+                            {"seller": "쓱닷컴", "color": "스카이 블루", "sale_price": {"amount": 1409410},
+                             "coupon_price": {"amount": 1409410}, "max_benefit_price": {"amount": 1409410},
+                             "purchase_available": True, "url": "https://example.com/ssg"},
+                            {"seller": "품절몰", "sale_price": {"amount": 900000}, "coupon_price": {"amount": 900000},
+                             "max_benefit_price": {"amount": 900000}, "purchase_available": False,
+                             "url": "https://example.com/soldout"},
+                        ]}],
+                    }
+                return super().call_tool(name, arguments, use_cache)
+
+        with mock.patch.object(app_module, "moyo", DetailMoyo()):
+            resp = self.client.get("/api/unlocked-phones/GALAXY_S26_PLUS")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_json()
+        self.assertEqual(body["phone"]["lowest_price"], 1409300)
+        lo = body["lowest_offer"]
+        self.assertEqual(lo["seller"], "쿠팡")
+        self.assertEqual(lo["price"], 1338940)
+        self.assertEqual(lo["storage"], "256GB")
+        self.assertEqual(lo["card_discount_rate"], 5)
+        offers = body["storages"][0]["offers"]
+        self.assertEqual([o["seller"] for o in offers], ["쿠팡", "쓱닷컴"])
+        self.assertEqual(offers[0]["price"], 1338940)
+
+
+class OfferPriceTest(unittest.TestCase):
+    def test_offer_price_picks_lowest_positive(self):
+        self.assertEqual(
+            app_module._offer_price(
+                {"sale_price": {"amount": 1409300}, "coupon_price": {"amount": 1409300}, "max_benefit_price": {"amount": 1338940}}
+            ),
+            1338940,
+        )
+        self.assertEqual(app_module._offer_price({"sale_price": {"amount": 100}, "coupon_price": None, "max_benefit_price": None}), 100)
+        self.assertEqual(app_module._offer_price({}), 0)
 
 
 @unittest.skipUnless(os.environ.get("RUN_LIVE_TESTS") == "1", "RUN_LIVE_TESTS=1일 때만 모요 실시간 API 호출")

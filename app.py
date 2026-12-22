@@ -582,6 +582,32 @@ def _price_amount(node: dict | None) -> int:
     return _amount(node)
 
 
+def _offer_price(offer: dict) -> int:
+    """판매처 오퍼의 실제 구매가(최대 혜택가·쿠폰가·판매가 중 가장 낮은 양수)."""
+    prices = [
+        _price_amount(offer.get("max_benefit_price")),
+        _price_amount(offer.get("coupon_price")),
+        _price_amount(offer.get("sale_price")),
+    ]
+    positive = [v for v in prices if v > 0]
+    return min(positive) if positive else 0
+
+
+def _compact_offer(offer: dict) -> dict:
+    return {
+        "seller": offer.get("seller") or "",
+        "color": offer.get("color") or "",
+        "price": _offer_price(offer),
+        "sale_price": _price_amount(offer.get("sale_price")),
+        "coupon_price": _price_amount(offer.get("coupon_price")),
+        "max_benefit_price": _price_amount(offer.get("max_benefit_price")),
+        "card_discount_rate": offer.get("card_discount_rate"),
+        "shipping_fee": _price_amount(offer.get("shipping_fee")),
+        "delivery_expected_on": offer.get("delivery_expected_on"),
+        "url": offer.get("url") or "",
+    }
+
+
 def _compact_phone(item: dict) -> dict:
     return {
         "sku_code": item.get("sku_code") or "",
@@ -632,35 +658,33 @@ def api_unlocked_phone_detail(sku_code: str):
         return jsonify({"ok": False, "error": "모요 자급제 상세 정보를 불러오지 못했어요.", "detail": str(exc)[:200]}), 502
     phone = res.get("phone") or {}
     storages = []
+    lowest_offer = None
     for storage in res.get("storages") or []:
+        storage_name = storage.get("storage") or ""
         offers = []
         for offer in storage.get("offers") or []:
             if not isinstance(offer, dict) or offer.get("purchase_available") is False:
                 continue
-            price = min(
-                v for v in (
-                    _price_amount(offer.get("max_benefit_price")),
-                    _price_amount(offer.get("coupon_price")),
-                    _price_amount(offer.get("sale_price")),
-                ) if v > 0
-            ) if any(_price_amount(offer.get(k)) > 0 for k in ("max_benefit_price", "coupon_price", "sale_price")) else 0
-            offers.append(
-                {
-                    "seller": offer.get("seller") or "",
-                    "color": offer.get("color") or "",
-                    "price": price,
-                    "sale_price": _price_amount(offer.get("sale_price")),
-                    "shipping_fee": _price_amount(offer.get("shipping_fee")),
-                    "delivery_expected_on": offer.get("delivery_expected_on"),
-                    "url": offer.get("url") or "",
+            compact = _compact_offer(offer)
+            if compact["price"] > 0 and (lowest_offer is None or compact["price"] < lowest_offer["price"]):
+                lowest_offer = {
+                    "seller": compact["seller"],
+                    "storage": storage_name,
+                    "color": compact["color"],
+                    "price": compact["price"],
+                    "sale_price": compact["sale_price"],
+                    "card_discount_rate": compact["card_discount_rate"],
+                    "shipping_fee": compact["shipping_fee"],
+                    "url": compact["url"],
                 }
-            )
+            offers.append(compact)
         offers.sort(key=lambda o: (o["price"] or 10**12))
-        storages.append({"storage": storage.get("storage") or "", "offers": offers[:5]})
+        storages.append({"storage": storage_name, "offers": offers[:5]})
     return jsonify(
         {
             "ok": True,
             "phone": _compact_phone(phone),
+            "lowest_offer": lowest_offer,
             "storage_prices": [
                 {
                     "storage": sp.get("storage"),

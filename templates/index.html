@@ -328,6 +328,14 @@
   .choice-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .choice-btn { border: 1.5px solid #E9DBAF; background: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; color: #5B5345; cursor: pointer; flex: 1; min-width: 0; }
   .choice-btn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .calc-summary { margin-top: 8px; background: var(--cream); border: 1px solid #F2E6C2; border-radius: 12px; padding: 9px 11px; }
+  .calc-summary .cs-main { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .calc-summary .cs-main b { color: var(--orange-deep); font-weight: 800; }
+  .calc-summary .cs-sub { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.45; }
+  .fee-link-note { margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--ink-faint); line-height: 1.45; }
+  .fee-link-note button { border: 0; background: none; padding: 0; margin-left: 4px; font-size: 11px; font-weight: 800; color: var(--navy); text-decoration: underline; cursor: pointer; font-family: inherit; }
+  .fee-link-note.manual { color: var(--navy); }
+  .device-price-note { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--navy); line-height: 1.45; }
   .c24-out { margin-top: 14px; }
   .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .cmp-card { border-radius: 16px; padding: 12px 12px 11px; border: 1.5px solid #E9DBAF; background: #fff; min-width: 0; }
@@ -571,6 +579,7 @@
           <div class="c24-field">
             <label for="c24-device-price">자급제 단말기 가격</label>
             <div class="money-wrap"><input class="money-input c24-money" id="c24-device-price" data-c24="device_price" type="text" inputmode="numeric" autocomplete="off" aria-label="자급제 단말기 가격"><span class="unit">원</span></div>
+            <div class="device-price-note hidden" id="device-price-note"></div>
             <div class="device-picker">
               <button type="button" class="mini-btn" id="device-search-toggle" aria-expanded="false">📱 모요 자급제 최저가로 찾기</button>
               <div class="device-drawer hidden" id="device-drawer">
@@ -583,18 +592,42 @@
                 <div class="device-detail" id="device-detail"></div>
               </div>
             </div>
-            <div class="hint">모요 자급제 최저가를 불러오거나, 실제 구매 가격을 직접 입력하세요.</div>
+            <div class="hint">모요 자급제 최저가를 불러오거나 실제 구매 가격을 직접 입력하세요. 목록은 모요 대표 최저가 기준이고, 기종을 고르면 상세의 최저가 판매처 가격(카드 할인 등 최대 혜택가 포함)과 이통사 출고가를 함께 채워요.</div>
           </div>
+
           <div class="c24-field">
-            <label for="c24-carrier-device">이통사 단말기 실구매가 <span style="font-weight:600;color:var(--ink-faint)">(출고가 − 공시지원금 = 할부원금)</span></label>
-            <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-device" data-c24="carrier_device_price" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 단말기 실구매가"><span class="unit">원</span></div>
-            <div class="toggle-row"><label><input type="checkbox" id="c24-installment" data-c24-bool="installment_interest"> 할부이자 5.9% 적용 (24개월 단리)</label></div>
-            <div class="hint">공시지원금을 받으면 선택약정 25% 할인과는 중복 적용되지 않아요(둘 중 하나).</div>
+            <span class="fl">약정 유형 <span style="font-weight:600;color:var(--ink-faint)">(둘 중 하나만 적용)</span></span>
+            <div class="choice-row" role="group" aria-label="약정 유형 선택" id="c24-contract-row">
+              <button type="button" class="choice-btn" data-c24-contract="subsidy" aria-pressed="true">공시지원금 할인</button>
+              <button type="button" class="choice-btn" data-c24-contract="sel25" aria-pressed="false">선택약정 25% 할인</button>
+            </div>
+            <div class="hint">공시지원금은 단말기 할부원금을 깎고, 선택약정 25%는 단말기 할인 없이 월 요금을 25% 깎아요. 두 할인은 중복 적용되지 않아요.</div>
           </div>
+
+          <div class="c24-field">
+            <label for="c24-carrier-retail">이통사 단말기 출고가</label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-retail" data-c24="carrier_device_retail" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 단말기 출고가"><span class="unit">원</span></div>
+            <div class="hint" id="c24-retail-note">기종을 고르면 선택한 기종의 출고가가 자동으로 들어와요.</div>
+          </div>
+
+          <div class="c24-field" id="c24-subsidy-field">
+            <label for="c24-carrier-subsidy">공시지원금 <span style="font-weight:600;color:var(--ink-faint)">(또는 단말기 할인액)</span></label>
+            <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-subsidy" data-c24="carrier_subsidy" type="text" inputmode="numeric" autocomplete="off" aria-label="공시지원금 또는 단말기 할인액"><span class="unit">원</span></div>
+            <div class="hint">공시지원금 외 추가지원금이 있으면 합쳐서 넣어도 돼요. 할부원금 = 출고가 − 공시지원금.</div>
+          </div>
+
+          <div class="c24-field">
+            <div class="calc-summary" id="c24-device-calc" aria-live="polite">
+              <div class="cs-main" id="c24-device-calc-main"></div>
+              <div class="cs-sub" id="c24-device-calc-sub"></div>
+            </div>
+            <div class="toggle-row"><label><input type="checkbox" id="c24-installment" data-c24-bool="installment_interest"> 할부이자 5.9% 적용 (24개월 단리 · 할부원금 기준)</label></div>
+          </div>
+
           <div class="c24-field">
             <label for="c24-carrier-fee">이통사 월 요금</label>
             <div class="money-wrap"><input class="money-input c24-money" id="c24-carrier-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 월 요금"><span class="unit">원</span></div>
-            <div class="toggle-row"><label><input type="checkbox" id="c24-sel25" data-c24-bool="sel25"> 선택약정 25% 할인 적용</label></div>
+            <div class="fee-link-note" data-fee-note></div>
           </div>
         </div>
         <div class="c24-out" id="c24-out-device"></div>
@@ -606,7 +639,7 @@
           <div class="c24-field">
             <label for="c24-t2-fee">현재 이통사 월 요금</label>
             <div class="money-wrap"><input class="money-input c24-money" id="c24-t2-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="현재 이통사 월 요금"><span class="unit">원</span></div>
-            <div class="hint">탭 1·3의 이통사 월 요금과 같은 값이에요.</div>
+            <div class="fee-link-note" data-fee-note></div>
           </div>
           <div class="c24-field">
             <label for="c24-addon">부가서비스·유료 옵션 <span style="font-weight:600;color:var(--ink-faint)">(월)</span></label>
@@ -623,6 +656,7 @@
           <div class="c24-field">
             <label for="c24-t3-fee">이통사 월 요금</label>
             <div class="money-wrap"><input class="money-input c24-money" id="c24-t3-fee" data-c24="carrier_fee" type="text" inputmode="numeric" autocomplete="off" aria-label="이통사 월 요금"><span class="unit">원</span></div>
+            <div class="fee-link-note" data-fee-note></div>
           </div>
           <div class="c24-field">
             <label for="c24-bundle">가족·인터넷 결합 할인 <span style="font-weight:600;color:var(--ink-faint)">(월)</span></label>
@@ -712,6 +746,7 @@
     feeInput.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
     state.current_fee = digits ? parseInt(digits, 10) : NaN;
     syncQuickButtons();
+    syncCarrierFeeFromTop();
   }
   function syncQuickButtons() {
     var btns = quickRow.querySelectorAll(".quick-btn");
@@ -761,6 +796,7 @@
     feeInput.value = fee.toLocaleString("ko-KR");
     state.current_fee = fee;
     syncQuickButtons();
+    syncCarrierFeeFromTop();
   });
 
   function bindOptions(containerId, key) {
@@ -1000,7 +1036,7 @@
           if (rin.data_band) c24.conditions.data_band = rin.data_band;
           if (rin.mno) c24.conditions.mno = rin.mno;
           if (rin.style) c24.conditions.style = rin.style;
-          if (rin.current_fee) c24.carrier_fee = rin.current_fee;
+          if (rin.current_fee && !c24.carrier_fee_manual) c24.carrier_fee = rin.current_fee;
           syncCondChips();
           syncC24Inputs();
           saveC24State();
@@ -1023,8 +1059,11 @@
   var c24 = {
     conditions: { data_band: "10to15", mno: "ALL", style: "lifetime" },
     plans: null, plansMeta: null, selectedPlanId: null, activeTab: "device",
-    carrier_fee: 60000, device_price: 1200000, carrier_device_price: 800000,
-    installment_interest: false, sel25: false, addon_fee: 0,
+    carrier_fee: 60000, carrier_fee_manual: false,
+    device_price: 1200000, device_price_source: "", device_price_vendor: "", device_price_rep: 0,
+    carrier_device_retail: 800000, carrier_subsidy: 0, contract_type: "subsidy",
+    selected_sku: null, selected_device_name: "",
+    installment_interest: false, addon_fee: 0,
     bundle_discount: 20000, internet_change: "keep", internet_amount: 0, one_time_cost: 0
   };
   var c24PlansSeq = 0, c24PlansTimer = null, c24DeviceDetailSeq = 0, c24PopularLoaded = false;
@@ -1041,10 +1080,23 @@
     try {
       var s = JSON.parse(localStorage.getItem(C24_KEY) || "null");
       if (!s || typeof s !== "object") return;
-      ["carrier_fee", "device_price", "carrier_device_price", "addon_fee", "bundle_discount", "internet_amount", "one_time_cost"].forEach(function (k) {
-        if (s[k] !== null && s[k] !== "" && isFinite(Number(s[k]))) c24[k] = Math.max(0, Math.round(Number(s[k])));
+      ["carrier_fee", "device_price", "carrier_device_retail", "carrier_subsidy", "addon_fee", "bundle_discount", "internet_amount", "one_time_cost"].forEach(function (k) {
+        if (s[k] !== null && s[k] !== undefined && s[k] !== "" && isFinite(Number(s[k]))) c24[k] = Math.max(0, Math.round(Number(s[k])));
       });
-      ["installment_interest", "sel25"].forEach(function (k) { if (typeof s[k] === "boolean") c24[k] = s[k]; });
+      // 예전 버전 저장값(실구매가 직접 입력·sel25 체크박스) 호환
+      if ((s.carrier_device_retail === null || s.carrier_device_retail === undefined) &&
+          s.carrier_device_price !== null && s.carrier_device_price !== undefined && isFinite(Number(s.carrier_device_price))) {
+        c24.carrier_device_retail = Math.max(0, Math.round(Number(s.carrier_device_price)));
+        c24.carrier_subsidy = 0;
+      }
+      if (["subsidy", "sel25"].indexOf(s.contract_type) >= 0) c24.contract_type = s.contract_type;
+      else if (typeof s.sel25 === "boolean") c24.contract_type = s.sel25 ? "sel25" : "subsidy";
+      ["installment_interest", "carrier_fee_manual"].forEach(function (k) { if (typeof s[k] === "boolean") c24[k] = s[k]; });
+      if (typeof s.device_price_source === "string") c24.device_price_source = s.device_price_source;
+      if (typeof s.device_price_vendor === "string") c24.device_price_vendor = s.device_price_vendor;
+      if (isFinite(Number(s.device_price_rep))) c24.device_price_rep = Math.max(0, Math.round(Number(s.device_price_rep)));
+      if (typeof s.selected_sku === "string") c24.selected_sku = s.selected_sku;
+      if (typeof s.selected_device_name === "string") c24.selected_device_name = s.selected_device_name;
       if (["keep", "reduce", "add"].indexOf(s.internet_change) >= 0) c24.internet_change = s.internet_change;
       if (["device", "plan", "bundle"].indexOf(s.activeTab) >= 0) c24.activeTab = s.activeTab;
       if (s.conditions) {
@@ -1059,12 +1111,29 @@
     try {
       localStorage.setItem(C24_KEY, JSON.stringify({
         conditions: c24.conditions, selectedPlanId: c24.selectedPlanId, activeTab: c24.activeTab,
-        carrier_fee: c24.carrier_fee, device_price: c24.device_price, carrier_device_price: c24.carrier_device_price,
-        installment_interest: c24.installment_interest, sel25: c24.sel25, addon_fee: c24.addon_fee,
+        carrier_fee: c24.carrier_fee, carrier_fee_manual: c24.carrier_fee_manual,
+        device_price: c24.device_price, device_price_source: c24.device_price_source,
+        device_price_vendor: c24.device_price_vendor, device_price_rep: c24.device_price_rep,
+        carrier_device_retail: c24.carrier_device_retail, carrier_subsidy: c24.carrier_subsidy,
+        contract_type: c24.contract_type, selected_sku: c24.selected_sku, selected_device_name: c24.selected_device_name,
+        installment_interest: c24.installment_interest, addon_fee: c24.addon_fee,
         bundle_discount: c24.bundle_discount, internet_change: c24.internet_change,
         internet_amount: c24.internet_amount, one_time_cost: c24.one_time_cost
       }));
     } catch (e) {}
+  }
+
+  function carrierInstallment() {
+    var retail = num(c24.carrier_device_retail);
+    if (c24.contract_type === "sel25") return retail;
+    return Math.max(0, retail - num(c24.carrier_subsidy));
+  }
+  function carrierMonthlyFee() {
+    var base = num(c24.carrier_fee);
+    return c24.contract_type === "sel25" ? Math.round(base * 0.75) : base;
+  }
+  function carrierInterest() {
+    return c24.installment_interest ? Math.round(carrierInstallment() * 0.059 * 2) : 0;
   }
 
   function syncC24Inputs() {
@@ -1077,10 +1146,79 @@
     }
     var inst = document.getElementById("c24-installment");
     if (inst) inst.checked = !!c24.installment_interest;
-    var sel25 = document.getElementById("c24-sel25");
-    if (sel25) sel25.checked = !!c24.sel25;
     var amt = document.getElementById("c24-internet-amount");
     if (amt) amt.disabled = c24.internet_change === "keep";
+    syncContractUI();
+  }
+
+  function syncContractUI() {
+    var isSel25 = c24.contract_type === "sel25";
+    var btns = document.querySelectorAll("[data-c24-contract]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-c24-contract") === c24.contract_type ? "true" : "false");
+    }
+    var field = document.getElementById("c24-subsidy-field");
+    if (field) field.classList.toggle("hidden", isSel25);
+    var sub = document.getElementById("c24-carrier-subsidy");
+    if (sub) sub.disabled = isSel25;
+    updateDeviceCalcUI();
+  }
+
+  function updateDeviceCalcUI() {
+    var isSel25 = c24.contract_type === "sel25";
+    var retail = num(c24.carrier_device_retail);
+    var subsidy = num(c24.carrier_subsidy);
+    var installment = carrierInstallment();
+    var baseFee = num(c24.carrier_fee);
+    var monthly = carrierMonthlyFee();
+    var interest = carrierInterest();
+    var mainEl = document.getElementById("c24-device-calc-main");
+    var subEl = document.getElementById("c24-device-calc-sub");
+    if (mainEl) {
+      mainEl.innerHTML = isSel25
+        ? "선택약정 25% · 단말기 할인 없음 → <b>할부원금 " + fmtWon(installment) + "</b> (출고가 그대로)"
+        : "출고가 " + fmtWon(retail) + " − 공시지원금 " + fmtWon(subsidy) + " = <b>할부원금 " + fmtWon(installment) + "</b>";
+    }
+    if (subEl) {
+      var parts = [];
+      parts.push(isSel25
+        ? "월 요금 " + fmtWon(baseFee) + " × 75% = " + fmtWon(monthly) + " (" + fmtWon(baseFee - monthly) + " 할인)"
+        : "이통사 월 요금 " + fmtWon(baseFee) + " (요금 할인 없음)");
+      if (interest > 0) parts.push("할부이자 24개월 " + fmtWon(interest));
+      subEl.textContent = parts.join(" · ");
+    }
+    var notes = document.querySelectorAll("[data-fee-note]");
+    for (var n = 0; n < notes.length; n++) {
+      if (c24.carrier_fee_manual) {
+        notes[n].classList.add("manual");
+        notes[n].innerHTML = "직접 입력한 이통사 월 요금 " + fmtWon(baseFee) + " · 맨 위 통신비와 다시 연동<button type=\"button\" data-c24-relink>다시 연동</button>";
+      } else {
+        notes[n].classList.remove("manual");
+        notes[n].textContent = "맨 위 '지금 내는 월 통신비'와 연동 중 (" + fmtWon(baseFee) + ") · 직접 고치면 연동이 풀려요";
+      }
+    }
+    var note = document.getElementById("device-price-note");
+    if (note) {
+      if (c24.device_price_source) { note.classList.remove("hidden"); note.textContent = c24.device_price_source; }
+      else { note.classList.add("hidden"); note.textContent = ""; }
+    }
+    var retailNote = document.getElementById("c24-retail-note");
+    if (retailNote) {
+      if (c24.device_price_source && retail > 0) {
+        retailNote.textContent = (c24.selected_device_name ? "선택한 기종(" + c24.selected_device_name + ") " : "선택한 기종 ") + "출고가 " + fmtWon(retail) + " 자동 입력 · 다르면 직접 고쳐도 돼요";
+      } else {
+        retailNote.textContent = "기종을 고르면 선택한 기종의 출고가가 자동으로 들어와요.";
+      }
+    }
+  }
+
+  function syncCarrierFeeFromTop() {
+    if (c24.carrier_fee_manual) return;
+    if (!(isFinite(state.current_fee) && state.current_fee >= 1000)) return;
+    c24.carrier_fee = Math.round(state.current_fee);
+    syncC24Inputs();
+    saveC24State();
+    recalcC24();
   }
   function syncCondChips() {
     ["data_band", "mno", "style"].forEach(function (k) {
@@ -1108,6 +1246,8 @@
           var digits = String(el.value || "").replace(/[^0-9]/g, "").slice(0, 9);
           var val = digits ? parseInt(digits, 10) : 0;
           c24[key] = val;
+          if (key === "carrier_fee") c24.carrier_fee_manual = true;
+          if (key === "device_price") { c24.device_price_source = ""; c24.device_price_vendor = ""; c24.device_price_rep = 0; }
           var formatted = digits ? val.toLocaleString("ko-KR") : "";
           if (el.value !== formatted) el.value = formatted;
           for (var j = 0; j < moneyInputs.length; j++) {
@@ -1159,6 +1299,23 @@
   }
 
   document.getElementById("compare24").addEventListener("click", function (ev) {
+    var contract = ev.target.closest("[data-c24-contract]");
+    if (contract) {
+      c24.contract_type = contract.getAttribute("data-c24-contract");
+      syncContractUI();
+      saveC24State();
+      recalcC24();
+      return;
+    }
+    var relink = ev.target.closest("[data-c24-relink]");
+    if (relink) {
+      c24.carrier_fee_manual = false;
+      if (isFinite(state.current_fee) && state.current_fee >= 1000) c24.carrier_fee = Math.round(state.current_fee);
+      syncC24Inputs();
+      saveC24State();
+      recalcC24();
+      return;
+    }
     var chip = ev.target.closest("[data-c24-cond]");
     if (chip) {
       var key = chip.getAttribute("data-c24-cond");
@@ -1281,6 +1438,7 @@
   }
 
   function recalcC24() {
+    syncContractUI();
     if (!c24.plans) return;
     if (c24.activeTab === "device") renderDeviceTab();
     else if (c24.activeTab === "plan") renderPlanTab();
@@ -1296,11 +1454,14 @@
     var plan24 = num(plan.fee.total_24_months);
     var valueTotal = devicePrice + plan24;
 
-    var carrierDevice = num(c24.carrier_device_price);
-    var interest = c24.installment_interest ? Math.round(carrierDevice * 0.059 * 2) : 0;
+    var isSel25 = c24.contract_type === "sel25";
+    var retail = num(c24.carrier_device_retail);
+    var subsidy = isSel25 ? 0 : num(c24.carrier_subsidy);
+    var carrierDevice = carrierInstallment();
+    var interest = carrierInterest();
     var carrierDeviceTotal = carrierDevice + interest;
     var carrierMonthlyBase = num(c24.carrier_fee);
-    var carrierMonthly = c24.sel25 ? Math.round(carrierMonthlyBase * 0.75) : carrierMonthlyBase;
+    var carrierMonthly = carrierMonthlyFee();
     var carrierFee24 = carrierMonthly * 24;
     var carrierTotal = carrierDeviceTotal + carrierFee24;
 
@@ -1308,20 +1469,36 @@
     var valueWin = diff >= 0;
     var maxTotal = Math.max(carrierTotal, valueTotal, 1);
 
+    var valueLines = "자급제 단말기 " + fmtWon(devicePrice) +
+      (c24.device_price_vendor ? " (" + escapeHtml(c24.device_price_vendor) + " 최저가)" : "") +
+      "<br>알뜰폰 요금 24개월 " + fmtWon(plan24);
+    var deviceLines = "단말기 할부원금 " + fmtWon(carrierDevice) + (interest ? " (이자 " + fmtWon(interest) + ")" : "") +
+      (isSel25
+        ? "<br>선택약정 25% · 출고가 그대로 (단말기 할인 없음)"
+        : "<br>출고가 " + fmtWon(retail) + " − 공시지원금 " + fmtWon(subsidy) + (subsidy > retail ? " (할부원금은 0원)" : "")) +
+      "<br>요금 24개월 " + fmtWon(carrierFee24) + (isSel25
+        ? " (월 " + fmtWon(carrierMonthlyBase) + " → " + fmtWon(carrierMonthly) + " · 선택약정 25%↓)"
+        : " (월 " + fmtWon(carrierMonthly) + ")");
+    var formulaNote = isSel25
+      ? "선택약정 25% 모드: 할부원금 = 출고가 " + fmtWon(retail) + " 그대로 · 월 요금 " + fmtWon(carrierMonthlyBase) + " × 0.75 = " + fmtWon(carrierMonthly)
+      : "공시지원금 모드: 할부원금 = 출고가 " + fmtWon(retail) + " − 공시지원금 " + fmtWon(subsidy) + " = " + fmtWon(carrierDevice);
+    var interestNote = "할부이자 연 5.9% 단리 24개월(11.8%)은 할부원금 기준 · " + (c24.installment_interest
+      ? "적용 " + fmtWon(interest)
+      : "미적용 (체크하면 " + fmtWon(Math.round(carrierDevice * 0.118)) + " 추가)");
+
     var html =
       '<div class="cmp-grid">' +
         '<div class="cmp-card' + (valueWin ? " win" : "") + '">' +
           '<div class="cc-title">자급제 + 알뜰폰' + (valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
           '<div class="cc-total">' + fmtWon(valueTotal) + '</div>' +
           '<div class="cc-month">월 평균 ' + fmtWonRound(valueTotal / 24) + '</div>' +
-          '<div class="cc-lines">자급제 단말기 ' + fmtWon(devicePrice) + '<br>알뜰폰 요금 24개월 ' + fmtWon(plan24) + '</div>' +
+          '<div class="cc-lines">' + valueLines + '</div>' +
         '</div>' +
         '<div class="cmp-card' + (!valueWin ? " win" : "") + '">' +
           '<div class="cc-title">이통사 단말기 + 요금제' + (!valueWin ? ' <span class="cc-tag">유리</span>' : "") + '</div>' +
           '<div class="cc-total">' + fmtWon(carrierTotal) + '</div>' +
           '<div class="cc-month">월 평균 ' + fmtWonRound(carrierTotal / 24) + '</div>' +
-          '<div class="cc-lines">단말기 ' + fmtWon(carrierDeviceTotal) + (interest ? " (이자 " + fmtWon(interest) + ")" : "") +
-            '<br>요금 24개월 ' + fmtWon(carrierFee24) + (c24.sel25 ? " (선택약정 25%↓)" : "") + '</div>' +
+          '<div class="cc-lines">' + deviceLines + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="verdict' + (valueWin ? "" : " carrier-win") + '">' +
@@ -1333,7 +1510,7 @@
         barRow("자급제 + 알뜰폰", valueTotal, maxTotal, valueWin ? "plan selected" : "plan plain", "") +
         barRow("이통사 단말기 + 요금제", carrierTotal, maxTotal, "carrier", "") +
       '</div>' +
-      '<div class="hint" style="margin-top:10px">24개월 합계 기준 · 할부이자는 연 5.9% 단리(24개월) 적용 시 ' + fmtWon(carrierDevice * 0.118) + ' · 유심비·위약금은 제외했어요.</div>';
+      '<div class="hint" style="margin-top:10px">' + escapeHtml(formulaNote) + '<br>' + escapeHtml(interestNote) + ' · 유심비·위약금은 제외했어요.</div>';
     out.innerHTML = html;
   }
 
@@ -1461,7 +1638,7 @@
     }
     box.innerHTML = list.map(function (p) {
       var sub = p.retail_price ? ("출고가 " + fmtWon(p.retail_price) + (p.discount_rate ? " · " + p.discount_rate + "%↓" : "")) : "";
-      return '<button type="button" class="device-item" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '">' +
+      return '<button type="button" class="device-item" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '" data-retail="' + num(p.retail_price) + '" data-name="' + escapeHtml(p.name) + '">' +
         '<span><span class="di-name">' + escapeHtml(p.name) + '</span>' + (sub ? '<br><span class="di-sub">' + escapeHtml(sub) + '</span>' : "") + '</span>' +
         '<span class="di-price">' + fmtWon(p.lowest_price) + '</span></button>';
     }).join("");
@@ -1476,7 +1653,7 @@
         var list = body.phones || [];
         var box = document.getElementById("device-popular");
         box.innerHTML = list.slice(0, 6).map(function (p) {
-          return '<button type="button" class="mini-chip" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '">' + escapeHtml(p.name) + '</button>';
+          return '<button type="button" class="mini-chip" data-sku="' + escapeHtml(p.sku_code) + '" data-price="' + num(p.lowest_price) + '" data-retail="' + num(p.retail_price) + '" data-name="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</button>';
         }).join("");
         renderDeviceResults(list, body);
       })
@@ -1506,8 +1683,19 @@
     if (!btn) return;
     var sku = btn.getAttribute("data-sku");
     var price = parseInt(btn.getAttribute("data-price") || "0", 10);
+    var retail = parseInt(btn.getAttribute("data-retail") || "0", 10);
+    var deviceName = btn.getAttribute("data-name") || "";
     if (price > 0) {
+      var isNewDevice = c24.selected_sku !== sku;
       c24.device_price = price;
+      c24.device_price_source = "";
+      c24.device_price_vendor = "";
+      c24.device_price_rep = 0;
+      // 이통사 출고가 = 선택 기종 출고가(없으면 자급제 가격) 자동 반영
+      c24.carrier_device_retail = retail > 0 ? retail : price;
+      c24.selected_sku = sku;
+      c24.selected_device_name = deviceName;
+      if (isNewDevice) c24.carrier_subsidy = 0;
       syncC24Inputs();
       saveC24State();
       recalcC24();
@@ -1527,15 +1715,45 @@
         if (seq !== c24DeviceDetailSeq) return;
         if (!body.ok) { box.innerHTML = escapeHtml(body.error || "상세 정보를 불러오지 못했어요."); return; }
         var phone = body.phone || {};
-        var stor = (body.storages || [])[0];
+        var lo = body.lowest_offer || null;
+        var rep = num(phone.lowest_price);
+        var storages = body.storages || [];
+        var stor = storages[0] || null;
+        if (lo && lo.storage) {
+          for (var s = 0; s < storages.length; s++) {
+            if (storages[s].storage === lo.storage) { stor = storages[s]; break; }
+          }
+        }
         var offers = stor ? (stor.offers || []) : [];
-        var html = '<b>' + escapeHtml(phone.name || "") + '</b> 자급제 최저가 ' + fmtWon(phone.lowest_price) + '을 입력했어요.';
+        var seller = lo && lo.seller ? lo.seller : "";
+        var loPrice = lo ? num(lo.price) : 0;
+        var html = '<b>' + escapeHtml(phone.name || "") + '</b> ';
+        if (loPrice > 0) {
+          // 대표 최저가보다 판매처 실제 구매가가 낮으면 그 가격을 자급제 입력창에 채운다.
+          c24.device_price = loPrice;
+          c24.device_price_vendor = seller;
+          c24.device_price_rep = rep;
+          var note = (seller ? seller + " 최저가 " : "최저가 판매처 ") + fmtWon(loPrice) + "을 입력했어요";
+          if (lo.card_discount_rate) note += " · 카드 할인 " + lo.card_discount_rate + "% 반영 최대 혜택가";
+          if (rep && loPrice < rep) note += " (모요 대표 최저가 " + fmtWon(rep) + ")";
+          if (lo.storage) note += " · " + lo.storage;
+          c24.device_price_source = note;
+          syncC24Inputs();
+          saveC24State();
+          recalcC24();
+          html += escapeHtml(note) + ".";
+        } else {
+          html += "자급제 최저가 " + fmtWon(rep) + " 기준.";
+        }
         if (offers.length) {
-          html += '<br>최저가 판매처: ' + offers.slice(0, 2).map(function (o) {
-            var label = escapeHtml(o.seller) + " " + fmtWon(o.price);
+          html += '<br>최저가 판매처: ' + offers.slice(0, 3).map(function (o) {
+            var label = escapeHtml(o.seller) + " " + fmtWon(o.price) + (o.card_discount_rate ? " (카드 " + escapeHtml(o.card_discount_rate) + "%↓)" : "");
             return o.url ? '<a href="' + escapeHtml(o.url) + '" target="_blank" rel="noopener sponsored">' + label + ' ↗</a>' : label;
           }).join(" · ");
           html += ' <span style="color:var(--ink-faint)">(모요 제공 판매처 링크)</span>';
+        }
+        if (num(c24.carrier_device_retail) > 0) {
+          html += '<br>이통사 출고가 ' + fmtWon(num(c24.carrier_device_retail)) + '도 함께 채웠어요.';
         }
         box.innerHTML = html;
       })
@@ -1552,6 +1770,9 @@
 
   // 24개월 비교 초기화 (저장된 값 복원 → 첫 실시간 조회)
   loadC24State();
+  if (!c24.carrier_fee_manual && isFinite(state.current_fee) && state.current_fee >= 1000) {
+    c24.carrier_fee = Math.round(state.current_fee);
+  }
   bindMoneyInputs();
   syncC24Inputs();
   syncCondChips();
